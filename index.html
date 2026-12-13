@@ -92,6 +92,17 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 .tab{padding:6px 4px;font-size:.72rem}
 }
 </style>
+<style id="kartuMini">
+@media(max-width:760px){
+.grid .item{padding:8px;border-radius:16px}
+.grid .item img{border-radius:12px;margin-bottom:6px}
+.grid .item h3{font-size:.85rem;margin:4px 0;line-height:1.3}
+.grid .big{font-size:.8rem;margin-top:4px!important}
+.grid .note{font-size:.72rem;line-height:1.35}
+.grid .badge{font-size:.66rem;padding:3px 8px;margin:2px 2px 0 0}
+.iconBtn{width:38px;height:38px;font-size:1rem}
+}
+</style>
 </head><body>
 <header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
 <div style="margin-left:auto" class="row"><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
@@ -347,12 +358,16 @@ const data={jenis:$("fJenis").value,nama:$("fNama").value.trim(),kategori:$("fKa
 beliAt:$("fBeli").value?new Date($("fBeli").value+"T12:00:00").getTime():Date.now(),
 harga:+$("fHarga").value||0,kondisiBeli:$("fKondisiBeli").value,foto:fotoData,fileData:fileData,fileName:fileName,catatan:$("fCatatan").value.trim(),updatedAt:Date.now()};
 if(!data.nama){$("itemMsg").textContent="Nama barang wajib diisi.";return;}
+if(!user){$("itemMsg").textContent="Kamu belum login admin. Tutup, login dulu dengan farizzen11@gmail.com, lalu simpan lagi.";return;}
 try{
-if(editId)await db.ref("stokSite/items/"+editId).update(data);
+if(editId){const lama=ITEMS[editId]||{};
+if(data.foto===(lama.foto||""))delete data.foto;
+if(data.fileData===(lama.fileData||"")){delete data.fileData;delete data.fileName;}
+await db.ref("stokSite/items/"+editId).update(data);}
 else{data.status="dipakai";data.beliCount=1;data.createdAt=Date.now();
 const ref=await db.ref("stokSite/items").push(data);
 await catatHist({id:ref.key,nama:data.nama,beliAt:data.beliAt},"beli","Pembelian pertama");}
-$("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message;}};
+$("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message+(String(e.message).includes("PERMISSION")?" — pastikan login sebagai farizzen11@gmail.com.":"");}};
 </script><style id="clearXCss">
 .clearx-wrap{position:relative;display:block;width:100%}
 .clearx-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:none;background:rgba(128,128,128,.35);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:5;padding:0}
