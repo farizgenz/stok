@@ -108,6 +108,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 @media(max-width:760px){.item .row{gap:6px}.iconBtn{width:36px;height:36px}}
 .logo{cursor:pointer}
 </style>
+<style id="katFilterCss">
+#katFilter{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.katBtn{padding:8px 16px;border-radius:999px;border:1.5px solid rgba(163,230,53,.55);background:rgba(163,230,53,.1);color:inherit;font-weight:700;cursor:pointer;font-size:.88rem}
+.katBtn.on{background:linear-gradient(135deg,#16a34a,#a3e635);color:#fff;border-color:transparent}
+@media(max-width:760px){#katFilter{gap:6px}.katBtn{padding:6px 12px;font-size:.8rem}}
+</style>
 </head><body>
 <header><div class="hwrap"><div class="logo" id="logoStok" title="Beranda StokFariz">📦 Stok<span>Fariz</span></div>
 <div style="margin-left:auto" class="row"><a class="hdrIconBtn" id="btnHome" href="https://farizgenz.github.io/farizgenz/" title="Ke farizgenz" aria-label="Ke farizgenz" style="text-decoration:none">🏠</a><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
@@ -125,6 +131,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <button class="tab" data-tab="riwayat" type="button">🧾 Riwayat</button>
 </div>
 <div class="row"><input id="search" placeholder="🔍 Cari barang…" style="flex:1;min-width:220px"></div>
+<div id="katFilter"></div>
 <div id="viewHabis"><div class="grid" id="gridHabis" style="margin-top:14px"></div><button class="lihatSemua" data-lihat="gridHabis" type="button" hidden>Lihat Semua</button></div>
 <div id="viewAset" hidden><div class="grid" id="gridAset" style="margin-top:14px"></div><button class="lihatSemua" data-lihat="gridAset" type="button" hidden>Lihat Semua</button></div>
 <div id="viewRiwayat" hidden><div class="card"><h2 style="margin-top:0">🧾 Riwayat</h2><div id="histList"></div></div></div>
@@ -177,7 +184,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-let ITEMS={},HIST={},user=null,tab="habis",editId=null,fotoData="",fileData="",fileName="",filterRusak=false;
+let ITEMS={},HIST={},user=null,tab="habis",editId=null,fotoData="",fileData="",fileName="",filterRusak=false,filterKat="";
 const savedTheme=localStorage.getItem("fgzTheme");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("btnTheme").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";
@@ -231,8 +238,17 @@ function list(jenis){const q=$("search").value.trim().toLowerCase();
 return Object.entries(ITEMS).map(([id,v])=>({id,...v})).filter(v=>v.jenis===jenis)
 .filter(v=>!q||[v.nama,v.ukuran,v.catatan,v.kategori].join(" ").toLowerCase().includes(q))
 .filter(v=>!filterRusak||v.status==="rusak")
+.filter(v=>!filterKat||v.kategori===filterKat)
 .sort((a,b)=>(b.beliAt||0)-(a.beliAt||0));}
+
+function paintKat(){
+const kats=[...new Set(Object.values(ITEMS).map(x=>x.kategori).filter(Boolean))].sort();
+if(filterKat&&!kats.includes(filterKat))filterKat="";
+$("katFilter").innerHTML=kats.length?'<button class="katBtn'+(filterKat?"":" on")+'" data-katfilter="" type="button">Semua</button>'
++kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>').join(""):"";
+document.querySelectorAll("[data-katfilter]").forEach(b=>b.onclick=()=>{filterKat=b.dataset.katfilter;paint();});}
 function paint(){
+paintKat();
 const habis=Object.values(ITEMS).filter(v=>v.jenis==="habis");
 const aset=Object.values(ITEMS).filter(v=>v.jenis==="aset");
 $("stHabis").textContent=habis.length;
