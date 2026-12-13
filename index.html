@@ -48,16 +48,28 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 .hdrIconBtn{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(163,230,53,.6);background:rgba(163,230,53,.12);color:inherit;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .hdrIconBtn.logout{color:#ef4444;border-color:rgba(239,68,68,.65);background:rgba(239,68,68,.12)}
 </style>
+<style id="statKlikCss">
+.stat{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(22,163,74,.35)}
+@media(max-width:760px){
+.tabs{flex-wrap:nowrap;gap:6px}
+.tab{flex:1;padding:8px 4px;font-size:.8rem;border-radius:999px;white-space:nowrap}
+.stats{grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{padding:10px 6px;text-align:center}
+.stat b{font-size:1.25rem}
+.stat small{font-size:.66rem;line-height:1.25;display:block}
+}
+</style>
 </head><body>
 <header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
 <div style="margin-left:auto" class="row"><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
 <button class="hdrIconBtn" id="btnAuth" type="button" title="Login Admin" aria-label="Login Admin">🔐</button></div></div></header>
 <main>
 <div class="stats">
-<div class="stat"><small>🧴 Habis pakai</small><b id="stHabis">0</b><small>barang</small></div>
-<div class="stat"><small>🛒 Total pembelian</small><b id="stBeli">0</b><small>kali</small></div>
-<div class="stat"><small>🪑 Tidak habis pakai</small><b id="stAset">0</b><small>barang</small></div>
-<div class="stat"><small>🔧 Sedang rusak</small><b id="stRusak">0</b><small>barang</small></div>
+<div class="stat" data-stat="habis" title="Lihat barang habis pakai"><small>🧴 Habis pakai</small><b id="stHabis">0</b><small>barang</small></div>
+<div class="stat" data-stat="beli" title="Lihat riwayat pembelian"><small>🛒 Total pembelian</small><b id="stBeli">0</b><small>kali</small></div>
+<div class="stat" data-stat="aset" title="Lihat barang tidak habis pakai"><small>🪑 Tidak habis pakai</small><b id="stAset">0</b><small>barang</small></div>
+<div class="stat" data-stat="rusak" title="Lihat barang rusak"><small>🔧 Sedang rusak</small><b id="stRusak">0</b><small>barang</small></div>
 </div>
 <div class="tabs">
 <button class="tab on" data-tab="habis" type="button">🧴 Habis Pakai</button>
@@ -111,7 +123,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-let ITEMS={},HIST={},user=null,tab="habis",editId=null,fotoData="",fileData="",fileName="";
+let ITEMS={},HIST={},user=null,tab="habis",editId=null,fotoData="",fileData="",fileName="",filterRusak=false;
 const savedTheme=localStorage.getItem("fgzTheme");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("btnTheme").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";
@@ -133,9 +145,20 @@ $("eye").onclick=()=>{const p=$("pass");const sh=p.type==="password";p.type=sh?"
 $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);$("dlgLogin").close();}
 catch(e){$("loginMsg").textContent="Login gagal: "+(e.code==="auth/invalid-credential"?"email belum terdaftar atau password salah.":e.message);}};
 ["email","pass"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();}));
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{filterRusak=false;tab=b.dataset.tab;
 document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
 $("viewHabis").hidden=tab!=="habis";$("viewAset").hidden=tab!=="aset";$("viewRiwayat").hidden=tab!=="riwayat";});
+
+function bukaTab(nama){tab=nama;
+document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.tab===nama));
+$("viewHabis").hidden=nama!=="habis";$("viewAset").hidden=nama!=="aset";$("viewRiwayat").hidden=nama!=="riwayat";}
+document.querySelectorAll("[data-stat]").forEach(el=>el.onclick=()=>{
+const k=el.dataset.stat;filterRusak=(k==="rusak");
+if(k==="habis")bukaTab("habis");
+else if(k==="aset"||k==="rusak")bukaTab("aset");
+else bukaTab("riwayat");
+paint();
+document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});});
 $("search").addEventListener("input",paint);
 const DAY=86400000;
 const fmtDate=t=>t?new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"-";
@@ -149,6 +172,7 @@ const rupiah=n=>n?"Rp"+Number(n).toLocaleString("id-ID"):"";
 function list(jenis){const q=$("search").value.trim().toLowerCase();
 return Object.entries(ITEMS).map(([id,v])=>({id,...v})).filter(v=>v.jenis===jenis)
 .filter(v=>!q||[v.nama,v.ukuran,v.catatan].join(" ").toLowerCase().includes(q))
+.filter(v=>!filterRusak||v.status==="rusak")
 .sort((a,b)=>(b.beliAt||0)-(a.beliAt||0));}
 function paint(){
 const habis=Object.values(ITEMS).filter(v=>v.jenis==="habis");
