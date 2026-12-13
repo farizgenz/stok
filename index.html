@@ -103,9 +103,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 .iconBtn{width:38px;height:38px;font-size:1rem}
 }
 </style>
+<style id="aksiSatuBaris">
+.item .row{flex-wrap:nowrap;gap:8px}
+@media(max-width:760px){.item .row{gap:6px}.iconBtn{width:36px;height:36px}}
+.logo{cursor:pointer}
+</style>
 </head><body>
-<header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
-<div style="margin-left:auto" class="row"><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
+<header><div class="hwrap"><div class="logo" id="logoStok" title="Beranda StokFariz">📦 Stok<span>Fariz</span></div>
+<div style="margin-left:auto" class="row"><a class="hdrIconBtn" id="btnHome" href="https://farizgenz.github.io/farizgenz/" title="Ke farizgenz" aria-label="Ke farizgenz" style="text-decoration:none">🏠</a><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
 <button class="hdrIconBtn" id="btnAuth" type="button" title="Login Admin" aria-label="Login Admin">🔐</button></div></div></header>
 <main>
 <div class="stats">
@@ -429,5 +434,8 @@ document.querySelectorAll("[data-lihat]").forEach(b=>{
 const g=document.getElementById(b.dataset.lihat);
 b.hidden=g.children.length<=batas;});}
 window.addEventListener("resize",cekLihatSemua);
+
+document.getElementById("logoStok").onclick=function(){
+filterRusak=false;bukaTab("habis");paint();window.scrollTo({top:0,behavior:"smooth"});};
 </script>
 </body></html>
