@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <button class="fab" id="fabAdd" type="button" hidden>+</button>
 
 <dialog id="dlgLogin"><div class="dlg"><h2 style="margin-top:0">🔐 Login Admin</h2>
-<label>Email</label><input id="email" type="email" placeholder="email admin">
+<label>Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="farizzen11@gmail.com">
 <label>Password</label><div class="pass-wrap"><input id="pass" type="password" placeholder="password"><button class="eye" id="eye" type="button">👁️</button></div>
 <div class="row" style="margin-top:16px"><button class="btn" id="loginBtn" type="button" style="flex:1">Masuk</button>
 <button class="btn ghost" id="closeLogin" type="button">Batal</button></div>
@@ -191,8 +191,12 @@ paint();paintHist();});
 $("btnAuth").onclick=()=>{if(user)auth.signOut();else $("dlgLogin").showModal();};
 $("closeLogin").onclick=()=>$("dlgLogin").close();
 $("eye").onclick=()=>{const p=$("pass");const sh=p.type==="password";p.type=sh?"text":"password";$("eye").textContent=sh?"🙈":"👁️";};
-$("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);$("dlgLogin").close();}
-catch(e){$("loginMsg").textContent="Login gagal: "+(e.code==="auth/invalid-credential"?"email belum terdaftar atau password salah.":e.message);}};
+$("loginBtn").onclick=async()=>{
+const em=$("email").value.replace(/\s+/g,"").toLowerCase();
+$("email").value=em;
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$("loginMsg").textContent="Format email belum benar. Isi email lengkap, contoh: farizzen11@gmail.com";$("email").focus();return;}
+try{await auth.signInWithEmailAndPassword(em,$("pass").value);$("dlgLogin").close();}
+catch(e){$("loginMsg").textContent="Login gagal: "+(e.code==="auth/invalid-credential"?"email belum terdaftar atau password salah.":e.code==="auth/invalid-email"?"format email belum benar, contoh: farizzen11@gmail.com":e.message);}};
 ["email","pass"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();}));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{filterRusak=false;tab=b.dataset.tab;
 document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
