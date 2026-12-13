@@ -229,7 +229,8 @@ document.querySelectorAll("[data-rusak]").forEach(b=>b.onclick=()=>tandaiRusak(b
 document.querySelectorAll("[data-perbaiki]").forEach(b=>b.onclick=()=>perbaiki(b.dataset.perbaiki));
 }
 async function catatHist(v,jenis,catatan){
-await db.ref("stokSite/history").push({itemId:v.id||"",namaBarang:v.nama,jenis,catatan:catatan||"",at:Date.now(),oleh:user?user.email:""});}
+await db.ref("stokSite/history").push({itemId:v.id||"",namaBarang:v.nama,jenis,catatan:catatan||"",
+beliAt:v.beliAt||Date.now(),at:Date.now(),oleh:user?user.email:""});}
 async function tandaiHabis(id){const v={id,...ITEMS[id]};const now=Date.now();
 if(!confirm('"'+v.nama+'" habis sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
 await db.ref("stokSite/items/"+id).update({status:"habis",habAt:now,updatedAt:now});
@@ -238,7 +239,7 @@ await catatHist(v,"habis","Habis dalam "+lama(now-(v.beliAt||now)));}
 async function beliLagi(id){const v={id,...ITEMS[id]};const now=Date.now();
 await db.ref("stokSite/items/"+id).update({status:"dipakai",beliAt:now,habAt:null,
 beliCount:(+v.beliCount||1)+1,updatedAt:now});
-await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1));}
+v.beliAt=now;await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1));}
 async function tandaiRusak(id){const v={id,...ITEMS[id]};const now=Date.now();
 if(!confirm('"'+v.nama+'" rusak sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
 await db.ref("stokSite/items/"+id).update({status:"rusak",rusakAt:now,updatedAt:now});
@@ -249,12 +250,13 @@ await catatHist(v,"perbaiki","Sudah diperbaiki");}
 function lamaPemakaian(h){
 const v=ITEMS[h.itemId];
 if(h.jenis==="beli")return "Baru dibeli";
-if(v&&v.beliAt)return lama(h.at-v.beliAt);
+const mulai=h.beliAt||(v&&v.beliAt);
+if(mulai)return lama(h.at-mulai);
 return h.catatan||"-";}
 function paintHist(){
 const rows=Object.values(HIST).sort((a,b)=>(b.at||0)-(a.at||0));
 const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki:"🔧 Diperbaiki"};
-$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal</th><th>Barang</th><th>Lama Pemakaian</th></tr>'
+$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal Pembelian</th><th>Barang</th><th>Lama Pemakaian</th></tr>'
 +rows.map(h=>'<tr><td>'+fmtDate(h.at)+'</td><td>'+esc(h.namaBarang)+' <span class="note">'+(label[h.jenis]||esc(h.jenis))+'</span></td><td>'+esc(h.catatan||"-")+'</td></tr>').join("")+'</table>'
 :'<p class="note">Belum ada riwayat.</p>';}
 
@@ -301,7 +303,7 @@ try{
 if(editId)await db.ref("stokSite/items/"+editId).update(data);
 else{data.status="dipakai";data.beliCount=1;data.createdAt=Date.now();
 const ref=await db.ref("stokSite/items").push(data);
-await catatHist({id:ref.key,nama:data.nama},"beli","Pembelian pertama");}
+await catatHist({id:ref.key,nama:data.nama,beliAt:data.beliAt},"beli","Pembelian pertama");}
 $("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message;}};
 </script><style id="clearXCss">
 .clearx-wrap{position:relative;display:block;width:100%}
