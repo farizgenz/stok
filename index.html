@@ -345,4 +345,17 @@ new MutationObserver(function(){scan();}).observe(document.documentElement,{chil
 setInterval(scan,1500);
 })();
 </script>
+<script>
+document.addEventListener("click",function(e){
+var img=e.target.closest("[data-foto]");
+if(img){var v=ITEMS[img.dataset.foto];if(v&&v.foto){
+document.getElementById("fotoBesar").src=v.foto;
+document.getElementById("fotoNama").textContent=v.nama+(v.ukuran?" "+v.ukuran:"");
+document.getElementById("dlgFoto").showModal();}return;}
+var b=e.target.closest("[data-delhist]");
+if(b&&confirm("Hapus riwayat ini?"))db.ref("stokSite/history/"+b.dataset.delhist).remove();
+});
+document.getElementById("closeFoto").onclick=function(){document.getElementById("dlgFoto").close();};
+document.getElementById("dlgFoto").addEventListener("click",function(e){if(e.target.id==="dlgFoto")e.target.close();});
+</script>
 </body></html>
