@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StokFariz — Barang Habis Pakai & Inventaris</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#07130c;color:#e7f6ec;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 60vmax at 12% -10%,rgba(163,230,53,.32),transparent 60%),radial-gradient(55vmax 55vmax at 95% 110%,rgba(254,249,195,.22),transparent 60%),linear-gradient(160deg,#07130c,#0a2e18 55%,#07130c)}
+html[data-theme="light"] body{background:#f7fee7;color:#14532d}
+html[data-theme="light"] body::before{background:radial-gradient(60vmax 60vmax at 12% -10%,rgba(163,230,53,.4),transparent 60%),radial-gradient(55vmax 55vmax at 95% 110%,rgba(254,249,195,.55),transparent 60%),linear-gradient(160deg,#f7fee7,#dcfce7)}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(7,19,12,.78);border-bottom:1px solid rgba(163,230,53,.35)}
+html[data-theme="light"] header{background:rgba(247,254,231,.85)}
+.hwrap{max-width:1150px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.45rem;font-weight:800}.logo span{background:linear-gradient(90deg,#a3e635,#fef9c3);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(163,230,53,.35);border-radius:20px;padding:16px;backdrop-filter:blur(12px)}
+html[data-theme="light"] .stat{background:rgba(255,255,255,.8)}
+.stat b{font-size:1.7rem;display:block}.stat small{opacity:.75}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tab{padding:11px 18px;border-radius:999px;border:1px solid rgba(163,230,53,.5);background:rgba(163,230,53,.1);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,#16a34a,#a3e635);color:#052e12;border-color:transparent}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(163,230,53,.3);border-radius:22px;padding:18px;margin:14px 0;backdrop-filter:blur(12px)}
+html[data-theme="light"] .card{background:rgba(255,255,255,.85)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.item h3{margin:0 0 4px}.badge{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(163,230,53,.2);margin:3px 3px 3px 0}
+.badge.warn{background:rgba(239,68,68,.25);color:#fca5a5}.badge.ok{background:rgba(74,222,128,.25)}
+html[data-theme="light"] .badge.warn{color:#b91c1c}
+input,textarea,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(163,230,53,.45);background:rgba(255,255,255,.08);color:inherit;font:inherit}
+html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{background:#fff}
+label{display:block;font-weight:700;margin:12px 0 5px}
+.btn{padding:11px 18px;border:none;border-radius:999px;background:linear-gradient(90deg,#16a34a,#a3e635);color:#052e12;font:inherit;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid #a3e635;color:#a3e635}
+html[data-theme="light"] .btn.ghost{color:#15803d;border-color:#16a34a}
+.btn.danger{background:linear-gradient(90deg,#dc2626,#f97316);color:#fff}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.note{opacity:.75;font-size:.92rem}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.15rem;cursor:pointer}
+.fab{position:fixed;right:18px;bottom:22px;width:62px;height:62px;border-radius:50%;border:none;font-size:30px;cursor:pointer;color:#052e12;background:linear-gradient(135deg,#a3e635,#fef9c3);box-shadow:0 14px 30px rgba(22,163,74,.5);z-index:60}
+dialog{border:none;border-radius:24px;padding:0;max-width:560px;width:calc(100% - 28px);background:#0c2416;color:#e7f6ec}
+html[data-theme="light"] dialog{background:#fff;color:#14532d}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.dlg{padding:22px;max-height:88dvh;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid rgba(163,230,53,.22);text-align:left;font-size:.94rem}
+</style></head><body>
+<header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
+<div class="note">Barang habis pakai &amp; tidak habis pakai</div>
+<div style="margin-left:auto" class="row"><button class="btn ghost" id="btnTheme" type="button">🌙</button>
+<button class="btn ghost" id="btnAuth" type="button">🔐 Login Admin</button></div></div></header>
+<main>
+<div class="stats">
+<div class="stat"><small>🧴 Barang habis pakai</small><b id="stHabis">0</b><small>jenis</small></div>
+<div class="stat"><small>🪑 Barang tidak habis pakai</small><b id="stAset">0</b><small>unit</small></div>
+<div class="stat"><small>⚠️ Stok menipis</small><b id="stLow">0</b><small>perlu restok</small></div>
+<div class="stat"><small>🤝 Sedang dipinjam</small><b id="stPinjam">0</b><small>unit</small></div>
+</div>
+<div class="tabs">
+<button class="tab on" data-tab="habis" type="button">🧴 Habis Pakai</button>
+<button class="tab" data-tab="aset" type="button">🪑 Tidak Habis Pakai</button>
+<button class="tab" data-tab="riwayat" type="button">🧾 Riwayat</button>
+</div>
+<div class="row"><input id="search" placeholder="🔍 Cari barang, kode, kategori, lokasi…" style="flex:1;min-width:220px">
+<button class="btn ghost" id="btnCsv" type="button">⬇️ Ekspor CSV</button>
+<button class="btn ghost" id="btnPrint" type="button">🖨️ Cetak</button></div>
+<div id="viewHabis"><div class="grid" id="gridHabis" style="margin-top:14px"></div></div>
+<div id="viewAset" hidden><div class="grid" id="gridAset" style="margin-top:14px"></div></div>
+<div id="viewRiwayat" hidden><div class="card"><h2 style="margin-top:0">🧾 Riwayat Transaksi</h2><div id="histList"></div></div></div>
+<p class="note" id="modeNote">Mode lihat — login admin untuk menambah/mengubah data.</p>
+</main>
+<button class="fab" id="fabAdd" type="button" hidden>+</button>
+
+<dialog id="dlgLogin"><div class="dlg"><h2 style="margin-top:0">🔐 Login Admin</h2>
+<label>Email</label><input id="email" type="email" placeholder="email admin">
+<label>Password</label><div class="pass-wrap"><input id="pass" type="password" placeholder="password"><button class="eye" id="eye" type="button">👁️</button></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="loginBtn" type="button" style="flex:1">Masuk</button>
+<button class="btn ghost" id="closeLogin" type="button">Batal</button></div>
+<div class="note" id="loginMsg" style="margin-top:10px"></div></div></dialog>
+
+<dialog id="dlgItem"><div class="dlg"><h2 id="itemTitle" style="margin-top:0">➕ Tambah Barang</h2>
+<label>Jenis barang</label><select id="fJenis"><option value="habis">🧴 Habis pakai</option><option value="aset">🪑 Tidak habis pakai</option></select>
+<label>Nama barang</label><input id="fNama" placeholder="Contoh: Kertas A4 / Kursi plastik">
+<label>Kategori</label><input id="fKategori" placeholder="Contoh: ATK / Kebersihan / Furnitur">
+<label>Kode barang</label><input id="fKode" placeholder="Contoh: ATK-001 (boleh kosong)">
+<label>Lokasi simpan</label><input id="fLokasi" placeholder="Contoh: Gudang / Lemari 2">
+<div id="fieldHabis">
+<label>Stok saat ini</label><input id="fStok" type="number" min="0" value="0">
+<label>Satuan</label><input id="fSatuan" placeholder="rim / botol / pack / pcs">
+<label>Stok minimum (peringatan)</label><input id="fMin" type="number" min="0" value="5">
+<label>Tanggal kadaluarsa (opsional)</label><input id="fExp" type="date">
+</div>
+<div id="fieldAset" hidden>
+<label>Jumlah unit</label><input id="fJumlah" type="number" min="1" value="1">
+<label>Kondisi</label><select id="fKondisi"><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option><option>Dalam perbaikan</option></select>
+<label>Tahun perolehan (opsional)</label><input id="fTahun" type="number" placeholder="2026">
+</div>
+<label>Catatan</label><textarea id="fCatatan" rows="2"></textarea>
+<div class="row" style="margin-top:16px"><button class="btn" id="saveItem" type="button" style="flex:1">💾 Simpan</button>
+<button class="btn ghost" id="closeItem" type="button">Batal</button></div>
+<div class="note" id="itemMsg" style="margin-top:10px"></div></div></dialog>
+
+<dialog id="dlgTrx"><div class="dlg"><h2 id="trxTitle" style="margin-top:0">Transaksi</h2>
+<div class="note" id="trxItem"></div>
+<label>Jenis transaksi</label><select id="tJenis"></select>
+<label>Jumlah</label><input id="tJumlah" type="number" min="1" value="1">
+<label>Nama / keperluan</label><input id="tNama" placeholder="Siapa / untuk apa">
+<label>Catatan</label><input id="tCatatan" placeholder="opsional">
+<div class="row" style="margin-top:16px"><button class="btn" id="saveTrx" type="button" style="flex:1">💾 Simpan Transaksi</button>
+<button class="btn ghost" id="closeTrx" type="button">Batal</button></div>
+<div class="note" id="trxMsg" style="margin-top:10px"></div></div></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>const firebaseConfig = {
+  apiKey: "AIzaSyCf0R9CFk5Xh7e37PLV_urUFKAmqI3WGmc",
+  authDomain: "agenda-fariz.firebaseapp.com",
+  databaseURL: "https://agenda-fariz-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "agenda-fariz",
+  storageBucket: "agenda-fariz.firebasestorage.app",
+  messagingSenderId: "1026996602407",
+  appId: "1:1026996602407:web:785f5477ea5601e364f002"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database();
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let ITEMS={},HIST={},user=null,tab="habis",editId=null,trxId=null;
+const savedTheme=localStorage.getItem("fgzTheme");
+if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+$("btnTheme").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";
+$("btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";
+document.documentElement.dataset.theme=n;localStorage.setItem("fgzTheme",n);
+$("btnTheme").textContent=n==="light"?"☀️":"🌙";};
+db.ref("stokSite/items").on("value",s=>{ITEMS=s.val()||{};paint();});
+db.ref("stokSite/history").limitToLast(200).on("value",s=>{HIST=s.val()||{};paintHist();});
+auth.onAuthStateChanged(u=>{user=u;
+$("btnAuth").textContent=u?"🚪 Keluar ("+u.email+")":"🔐 Login Admin";
+$("fabAdd").hidden=!u;
+$("modeNote").textContent=u?"Mode admin — kamu bisa menambah, mengubah, dan mencatat transaksi.":"Mode lihat — login admin untuk menambah/mengubah data.";
+paint();});
+$("btnAuth").onclick=()=>{if(user)auth.signOut();else $("dlgLogin").showModal();};
+$("closeLogin").onclick=()=>$("dlgLogin").close();
+$("eye").onclick=()=>{const p=$("pass");const sh=p.type==="password";p.type=sh?"text":"password";$("eye").textContent=sh?"🙈":"👁️";};
+$("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);$("dlgLogin").close();}
+catch(e){$("loginMsg").textContent="Login gagal: "+(e.code==="auth/invalid-credential"?"email belum terdaftar atau password salah.":e.message);}};
+["email","pass"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();}));
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;
+document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+$("viewHabis").hidden=tab!=="habis";$("viewAset").hidden=tab!=="aset";$("viewRiwayat").hidden=tab!=="riwayat";});
+$("search").addEventListener("input",paint);
+function list(jenis){const q=$("search").value.trim().toLowerCase();
+return Object.entries(ITEMS).map(([id,v])=>({id,...v})).filter(v=>v.jenis===jenis)
+.filter(v=>!q||[v.nama,v.kode,v.kategori,v.lokasi].join(" ").toLowerCase().includes(q))
+.sort((a,b)=>(a.nama||"").localeCompare(b.nama||""));}
+function paint(){
+const habis=Object.values(ITEMS).filter(v=>v.jenis==="habis");
+const aset=Object.values(ITEMS).filter(v=>v.jenis==="aset");
+$("stHabis").textContent=habis.length;
+$("stAset").textContent=aset.reduce((n,v)=>n+(+v.jumlah||0),0);
+$("stLow").textContent=habis.filter(v=>(+v.stok||0)<=(+v.min||0)).length;
+$("stPinjam").textContent=aset.reduce((n,v)=>n+(+v.dipinjam||0),0);
+$("gridHabis").innerHTML=list("habis").map(v=>{const low=(+v.stok||0)<=(+v.min||0);
+return '<div class="card item"><h3>'+esc(v.nama)+'</h3>'
++'<span class="badge '+(low?"warn":"ok")+'">Stok '+(+v.stok||0)+' '+esc(v.satuan||"pcs")+(low?" ⚠️ menipis":"")+'</span>'
++(v.kategori?'<span class="badge">'+esc(v.kategori)+'</span>':"")
++(v.kode?'<span class="badge">'+esc(v.kode)+'</span>':"")
++(v.lokasi?'<div class="note">📍 '+esc(v.lokasi)+'</div>':"")
++(v.exp?'<div class="note">⏳ Kadaluarsa: '+esc(v.exp)+'</div>':"")
++(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
++(user?'<div class="row" style="margin-top:12px"><button class="btn" data-trx="'+v.id+'" type="button">↕️ Stok</button>'
++'<button class="btn ghost" data-edit="'+v.id+'" type="button">Edit</button>'
++'<button class="btn danger" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
+||'<p class="note">Belum ada barang habis pakai.</p>';
+$("gridAset").innerHTML=list("aset").map(v=>{const total=+v.jumlah||0,pinjam=+v.dipinjam||0;
+return '<div class="card item"><h3>'+esc(v.nama)+'</h3>'
++'<span class="badge ok">Tersedia '+(total-pinjam)+' / '+total+' unit</span>'
++(pinjam?'<span class="badge warn">🤝 Dipinjam '+pinjam+'</span>':"")
++'<span class="badge">'+esc(v.kondisi||"Baik")+'</span>'
++(v.kategori?'<span class="badge">'+esc(v.kategori)+'</span>':"")
++(v.kode?'<span class="badge">'+esc(v.kode)+'</span>':"")
++(v.lokasi?'<div class="note">📍 '+esc(v.lokasi)+'</div>':"")
++(v.tahun?'<div class="note">📅 Perolehan '+esc(v.tahun)+'</div>':"")
++(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
++(user?'<div class="row" style="margin-top:12px"><button class="btn" data-trx="'+v.id+'" type="button">🤝 Pinjam/Kembali</button>'
++'<button class="btn ghost" data-edit="'+v.id+'" type="button">Edit</button>'
++'<button class="btn danger" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
+||'<p class="note">Belum ada barang tidak habis pakai.</p>';
+document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(b.dataset.edit));
+document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+const v=ITEMS[b.dataset.del];if(confirm('Hapus "'+(v?v.nama:"")+'"?'))await db.ref("stokSite/items/"+b.dataset.del).remove();});
+document.querySelectorAll("[data-trx]").forEach(b=>b.onclick=()=>openTrx(b.dataset.trx));
+}
+function paintHist(){
+const rows=Object.values(HIST).sort((a,b)=>(b.at||0)-(a.at||0));
+$("histList").innerHTML=rows.length?'<table><tr><th>Waktu</th><th>Barang</th><th>Transaksi</th><th>Jumlah</th><th>Nama/Keperluan</th></tr>'
++rows.map(h=>'<tr><td>'+new Date(h.at).toLocaleString("id-ID")+'</td><td>'+esc(h.namaBarang)+'</td><td>'+esc(h.jenis)+'</td><td>'+h.jumlah+'</td><td>'+esc(h.nama||"-")+(h.catatan?" — "+esc(h.catatan):"")+'</td></tr>').join("")+'</table>'
+:'<p class="note">Belum ada transaksi.</p>';
+}
+$("fJenis").onchange=()=>{const h=$("fJenis").value==="habis";$("fieldHabis").hidden=!h;$("fieldAset").hidden=h;};
+function openItem(id){
+editId=id||null;const v=id?ITEMS[id]:{};
+$("itemTitle").textContent=id?"✏️ Edit Barang":"➕ Tambah Barang";
+$("fJenis").value=v.jenis||(tab==="aset"?"aset":"habis");$("fJenis").onchange();
+$("fNama").value=v.nama||"";$("fKategori").value=v.kategori||"";$("fKode").value=v.kode||"";
+$("fLokasi").value=v.lokasi||"";$("fStok").value=v.stok??0;$("fSatuan").value=v.satuan||"";
+$("fMin").value=v.min??5;$("fExp").value=v.exp||"";$("fJumlah").value=v.jumlah??1;
+$("fKondisi").value=v.kondisi||"Baik";$("fTahun").value=v.tahun||"";$("fCatatan").value=v.catatan||"";
+$("itemMsg").textContent="";$("dlgItem").showModal();}
+$("fabAdd").onclick=()=>openItem(null);
+$("closeItem").onclick=()=>$("dlgItem").close();
+$("saveItem").onclick=async()=>{
+const jenis=$("fJenis").value;
+const data={jenis,nama:$("fNama").value.trim(),kategori:$("fKategori").value.trim(),
+kode:$("fKode").value.trim(),lokasi:$("fLokasi").value.trim(),catatan:$("fCatatan").value.trim(),
+updatedAt:Date.now()};
+if(!data.nama){$("itemMsg").textContent="Nama barang wajib diisi.";return;}
+if(jenis==="habis"){Object.assign(data,{stok:+$("fStok").value||0,satuan:$("fSatuan").value.trim()||"pcs",
+min:+$("fMin").value||0,exp:$("fExp").value});}
+else{Object.assign(data,{jumlah:+$("fJumlah").value||1,kondisi:$("fKondisi").value,
+tahun:$("fTahun").value,dipinjam:(editId&&ITEMS[editId].dipinjam)||0});}
+try{if(editId)await db.ref("stokSite/items/"+editId).update(data);
+else{data.createdAt=Date.now();await db.ref("stokSite/items").push(data);}
+$("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message;}};
+function openTrx(id){trxId=id;const v=ITEMS[id];
+$("trxItem").textContent=v.nama;
+$("tJenis").innerHTML=v.jenis==="habis"
+?'<option value="masuk">➕ Stok masuk</option><option value="keluar">➖ Stok keluar / dipakai</option>'
+:'<option value="pinjam">🤝 Dipinjam</option><option value="kembali">↩️ Dikembalikan</option>';
+$("tJumlah").value=1;$("tNama").value="";$("tCatatan").value="";$("trxMsg").textContent="";
+$("dlgTrx").showModal();}
+$("closeTrx").onclick=()=>$("dlgTrx").close();
+$("saveTrx").onclick=async()=>{
+const v=ITEMS[trxId],jenis=$("tJenis").value,jumlah=Math.max(1,+$("tJumlah").value||1);
+const upd={updatedAt:Date.now()};
+if(v.jenis==="habis"){
+const stok=+v.stok||0;
+if(jenis==="keluar"&&jumlah>stok){$("trxMsg").textContent="Stok hanya "+stok+", tidak cukup.";return;}
+upd.stok=jenis==="masuk"?stok+jumlah:stok-jumlah;}
+else{const pinjam=+v.dipinjam||0,total=+v.jumlah||0;
+if(jenis==="pinjam"&&pinjam+jumlah>total){$("trxMsg").textContent="Unit tersedia hanya "+(total-pinjam)+".";return;}
+if(jenis==="kembali"&&jumlah>pinjam){$("trxMsg").textContent="Yang sedang dipinjam hanya "+pinjam+".";return;}
+upd.dipinjam=jenis==="pinjam"?pinjam+jumlah:pinjam-jumlah;}
+try{await db.ref("stokSite/items/"+trxId).update(upd);
+await db.ref("stokSite/history").push({itemId:trxId,namaBarang:v.nama,jenis,jumlah,
+nama:$("tNama").value.trim(),catatan:$("tCatatan").value.trim(),at:Date.now(),oleh:user?user.email:""});
+$("dlgTrx").close();}catch(e){$("trxMsg").textContent="Gagal: "+e.message;}};
+$("btnCsv").onclick=()=>{
+const rows=[["Jenis","Nama","Kategori","Kode","Lokasi","Stok/Jumlah","Satuan/Kondisi","Dipinjam","Catatan"]];
+Object.values(ITEMS).forEach(v=>rows.push([v.jenis==="habis"?"Habis pakai":"Tidak habis pakai",v.nama,v.kategori||"",v.kode||"",v.lokasi||"",
+v.jenis==="habis"?(v.stok||0):(v.jumlah||0),v.jenis==="habis"?(v.satuan||""):(v.kondisi||""),v.dipinjam||0,v.catatan||""]));
+const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+a.download="stokfariz.csv";a.click();};
+$("btnPrint").onclick=()=>window.print();
+</script></body></html>
