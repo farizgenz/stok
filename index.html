@@ -259,10 +259,11 @@ const mulai=h.beliAt||(v&&v.beliAt);
 if(mulai)return lama(h.at-mulai);
 return h.catatan||"-";}
 function paintHist(){
-const rows=Object.values(HIST).sort((a,b)=>(b.at||0)-(a.at||0));
+const rows=Object.entries(HIST).map(([id,v])=>({id,...v})).sort((a,b)=>(b.at||0)-(a.at||0));
 const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki:"🔧 Diperbaiki"};
-$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal Pembelian</th><th>Barang</th><th>Lama Pemakaian</th></tr>'
-+rows.map(h=>'<tr><td>'+fmtDate(h.at)+'</td><td>'+esc(h.namaBarang)+' <span class="note">'+(label[h.jenis]||esc(h.jenis))+'</span></td><td>'+esc(h.catatan||"-")+'</td></tr>').join("")+'</table>'
+$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal Pembelian</th><th>Barang</th><th>Lama Pemakaian</th>'+(user?'<th></th>':'')+'</tr>'
++rows.map(h=>'<tr><td>'+fmtDate(h.beliAt||(ITEMS[h.itemId]&&ITEMS[h.itemId].beliAt)||h.at)+'</td><td>'+esc(h.namaBarang)+' <span class="note">'+(label[h.jenis]||esc(h.jenis))+'</span></td><td>'+esc(lamaPemakaian(h))+'</td>'
++(user?'<td><button class="btn danger" data-delhist="'+h.id+'" type="button" style="padding:6px 12px" title="Hapus riwayat ini">🗑️</button></td>':'')+'</tr>').join("")+'</table>'
 :'<p class="note">Belum ada riwayat.</p>';}
 
 function kompresFoto(file){return new Promise((res,rej)=>{
