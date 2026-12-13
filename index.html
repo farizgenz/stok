@@ -108,6 +108,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <button class="btn ghost" id="closeItem" type="button">Batal</button></div>
 <div class="note" id="itemMsg" style="margin-top:10px"></div></div></dialog>
 
+<dialog id="dlgFoto" style="max-width:94vw;background:transparent;box-shadow:none"><div style="text-align:center">
+<img id="fotoBesar" alt="" style="max-width:100%;max-height:86dvh;border-radius:18px">
+<div class="note" id="fotoNama" style="color:#fff;margin-top:10px"></div>
+<button class="btn" id="closeFoto" type="button" style="margin-top:12px">✕ Tutup</button></div></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -188,7 +192,7 @@ const selesai=cycles.filter(c=>c.habAt);
 const rata=selesai.length?selesai.reduce((n,c)=>n+(c.habAt-c.beliAt),0)/selesai.length:0;
 const aktif=v.status!=="habis";
 const jalan=aktif&&v.beliAt?Date.now()-v.beliAt:0;
-return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
+return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;cursor:zoom-in" data-foto=""+v.id+"" title="Ketuk untuk melihat foto">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
 +(aktif?'<span class="badge ok">🟢 Sedang dipakai</span>':'<span class="badge warn">⚪ Sudah habis</span>')
 +'<span class="badge">🛒 Beli '+(+v.beliCount||1)+' kali</span>'
 +(rata?'<span class="badge">⏱️ Rata-rata habis '+lama(rata)+'</span>':"")
@@ -207,7 +211,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 $("gridAset").innerHTML=list("aset").map(v=>{
 const rusak=v.status==="rusak";
 const akhir=rusak?(v.rusakAt||Date.now()):Date.now();
-return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
+return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;cursor:zoom-in" data-foto=""+v.id+"" title="Ketuk untuk melihat foto">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
 +(rusak?'<span class="badge warn">🔴 Rusak</span>':'<span class="badge ok">🟢 Dipakai</span>')
 +(v.harga?'<span class="badge">'+rupiah(v.harga)+'</span>':"")
 +'<div class="big" style="margin-top:8px">'+(rusak?"Bertahan ":"Sudah dipakai ")+lama(akhir-(v.beliAt||Date.now()))+'</div>'
