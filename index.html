@@ -81,6 +81,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <label>Kondisi saat beli</label><select id="fKondisiBeli"><option value="baru">✨ Baru</option><option value="bekas">♻️ Bekas</option></select>
 <label>Tanggal beli</label><input id="fBeli" type="date">
 <label>Harga beli (opsional)</label><input id="fHarga" type="number" min="0" placeholder="Rp">
+<label>Foto barang (opsional)</label><input id="fFoto" type="file" accept="image/*">
+<img id="fotoPreview" alt="" style="display:none;width:100%;border-radius:16px;margin-top:10px">
+<label>File lampiran — nota/garansi (opsional, maks 5 MB)</label><input id="fFile" type="file">
+<div class="note" id="fileInfo"></div>
 <label>Catatan</label><textarea id="fCatatan" rows="2" placeholder="Beli di mana, merek, dll"></textarea>
 <div class="row" style="margin-top:16px"><button class="btn" id="saveItem" type="button" style="flex:1">💾 Simpan</button>
 <button class="btn ghost" id="closeItem" type="button">Batal</button></div>
@@ -102,7 +106,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-let ITEMS={},HIST={},user=null,tab="habis",editId=null;
+let ITEMS={},HIST={},user=null,tab="habis",editId=null,fotoData="",fileData="",fileName="";
 const savedTheme=localStorage.getItem("fgzTheme");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("btnTheme").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";
@@ -152,7 +156,7 @@ const selesai=cycles.filter(c=>c.habAt);
 const rata=selesai.length?selesai.reduce((n,c)=>n+(c.habAt-c.beliAt),0)/selesai.length:0;
 const aktif=v.status!=="habis";
 const jalan=aktif&&v.beliAt?Date.now()-v.beliAt:0;
-return '<div class="card item"><h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
+return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
 +(aktif?'<span class="badge ok">🟢 Sedang dipakai</span>':'<span class="badge warn">⚪ Sudah habis</span>')
 +'<span class="badge">🛒 Beli '+(+v.beliCount||1)+' kali</span>'
 +(rata?'<span class="badge">⏱️ Rata-rata habis '+lama(rata)+'</span>':"")
@@ -160,6 +164,7 @@ return '<div class="card item"><h3>'+esc(v.nama)+(v.ukuran?' <span class="note">
 :'<div class="big" style="margin-top:8px">Habis dalam '+lama((v.habAt||Date.now())-(v.beliAt||Date.now()))+'</div><div class="note">Beli '+fmtDate(v.beliAt)+' → habis '+fmtDate(v.habAt)+'</div>')
 +(rata&&aktif?'<div class="note">Perkiraan habis: '+fmtDate(v.beliAt+rata)+'</div>':"")
 +(v.kondisiBeli?'<span class="badge">'+(v.kondisiBeli==="bekas"?"♻️ Bekas":"✨ Baru")+'</span>':"")
++(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
 +(user?'<div class="row" style="margin-top:12px">'
 +(aktif?'<button class="btn danger" data-habis="'+v.id+'" type="button" style="flex:1">✔️ Habis</button>'
@@ -170,12 +175,13 @@ return '<div class="card item"><h3>'+esc(v.nama)+(v.ukuran?' <span class="note">
 $("gridAset").innerHTML=list("aset").map(v=>{
 const rusak=v.status==="rusak";
 const akhir=rusak?(v.rusakAt||Date.now()):Date.now();
-return '<div class="card item"><h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
+return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
 +(rusak?'<span class="badge warn">🔴 Rusak</span>':'<span class="badge ok">🟢 Dipakai</span>')
 +(v.harga?'<span class="badge">'+rupiah(v.harga)+'</span>':"")
 +'<div class="big" style="margin-top:8px">'+(rusak?"Bertahan ":"Sudah dipakai ")+lama(akhir-(v.beliAt||Date.now()))+'</div>'
 +'<div class="note">Beli '+fmtDate(v.beliAt)+(rusak?" → rusak "+fmtDate(v.rusakAt):"")+'</div>'
 +(v.kondisiBeli?'<span class="badge">'+(v.kondisiBeli==="bekas"?"♻️ Bekas":"✨ Baru")+'</span>':"")
++(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
 +(user?'<div class="row" style="margin-top:12px">'
 +(rusak?'<button class="btn" data-perbaiki="'+v.id+'" type="button" style="flex:1">🔧 Sudah Diperbaiki</button>'
@@ -220,6 +226,27 @@ const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki
 $("histList").innerHTML=rows.length?'<table><tr><th>Tanggal</th><th>Barang</th><th>Lama Pemakaian</th></tr>'
 +rows.map(h=>'<tr><td>'+fmtDate(h.at)+'</td><td>'+esc(h.namaBarang)+' <span class="note">'+(label[h.jenis]||esc(h.jenis))+'</span></td><td>'+esc(h.catatan||"-")+'</td></tr>').join("")+'</table>'
 :'<p class="note">Belum ada riwayat.</p>';}
+
+function kompresFoto(file){return new Promise((res,rej)=>{
+const img=new Image();const url=URL.createObjectURL(file);
+img.onload=()=>{const max=1600;let w=img.width,h=img.height;
+if(Math.max(w,h)>max){const r=max/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r);}
+const c=document.createElement("canvas");c.width=w;c.height=h;
+const ctx=c.getContext("2d");ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+res(c.toDataURL("image/jpeg",0.93));};
+img.onerror=rej;img.src=url;});}
+$("fFoto").addEventListener("change",async e=>{
+const f=e.target.files[0];if(!f)return;
+try{fotoData=await kompresFoto(f);
+$("fotoPreview").src=fotoData;$("fotoPreview").style.display="block";}
+catch(err){$("itemMsg").textContent="Foto gagal dibaca.";}});
+$("fFile").addEventListener("change",e=>{
+const f=e.target.files[0];if(!f)return;
+if(f.size>5*1024*1024){$("itemMsg").textContent="File lebih dari 5 MB, pilih yang lebih kecil ya.";e.target.value="";return;}
+const r=new FileReader();
+r.onload=()=>{fileData=r.result;fileName=f.name;$("fileInfo").textContent="📎 "+f.name;};
+r.readAsDataURL(f);});
 function openItem(id){
 editId=id||null;const v=id?ITEMS[id]:{};
 $("itemTitle").textContent=id?"✏️ Edit Barang":"➕ Catat Pembelian";
@@ -227,13 +254,17 @@ $("fJenis").value=v.jenis||(tab==="aset"?"aset":"habis");
 $("fNama").value=v.nama||"";$("fUkuran").value=v.ukuran||"";
 $("fBeli").value=v.beliAt?new Date(v.beliAt).toISOString().slice(0,10):new Date().toISOString().slice(0,10);
 $("fKondisiBeli").value=v.kondisiBeli||"baru";$("fHarga").value=v.harga||"";$("fCatatan").value=v.catatan||"";
+fotoData=v.foto||"";fileData=v.fileData||"";fileName=v.fileName||"";
+$("fFoto").value="";$("fFile").value="";
+$("fotoPreview").src=fotoData;$("fotoPreview").style.display=fotoData?"block":"none";
+$("fileInfo").textContent=fileName?"📎 "+fileName:"";
 $("itemMsg").textContent="";$("dlgItem").showModal();}
 $("fabAdd").onclick=()=>openItem(null);
 $("closeItem").onclick=()=>$("dlgItem").close();
 $("saveItem").onclick=async()=>{
 const data={jenis:$("fJenis").value,nama:$("fNama").value.trim(),ukuran:$("fUkuran").value.trim(),
 beliAt:$("fBeli").value?new Date($("fBeli").value+"T12:00:00").getTime():Date.now(),
-harga:+$("fHarga").value||0,kondisiBeli:$("fKondisiBeli").value,catatan:$("fCatatan").value.trim(),updatedAt:Date.now()};
+harga:+$("fHarga").value||0,kondisiBeli:$("fKondisiBeli").value,foto:fotoData,fileData:fileData,fileName:fileName,catatan:$("fCatatan").value.trim(),updatedAt:Date.now()};
 if(!data.nama){$("itemMsg").textContent="Nama barang wajib diisi.";return;}
 try{
 if(editId)await db.ref("stokSite/items/"+editId).update(data);
