@@ -73,6 +73,24 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 #histList th:nth-child(4),#histList td:nth-child(4){width:52px;text-align:center}
 @media(max-width:480px){#histList th,#histList td{padding:8px 5px;font-size:.82rem}}
 </style>
+<style id="gridProdukCss">
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid .item:nth-child(n+9){display:none}
+.grid.tampil-semua .item{display:block}
+.lihatSemua{display:block;margin:16px auto 0;padding:10px 26px;border-radius:999px;border:1.5px solid rgba(163,230,53,.6);background:rgba(163,230,53,.14);color:inherit;font-weight:700;cursor:pointer}
+#histList{max-height:230px;overflow-y:auto}
+#histList thead th{position:sticky;top:0;background:rgba(20,40,20,.92);z-index:2}
+@media(max-width:760px){
+.grid{grid-template-columns:repeat(3,1fr);gap:8px}
+.grid .item:nth-child(n+7){display:none}
+.grid.tampil-semua .item{display:block}
+.grid .item{padding:10px}
+.grid .item h3{font-size:.82rem}
+.grid .big{font-size:.85rem}
+.tabs{gap:5px}
+.tab{padding:6px 4px;font-size:.72rem}
+}
+</style>
 </head><body>
 <header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
 <div style="margin-left:auto" class="row"><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
@@ -90,8 +108,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <button class="tab" data-tab="riwayat" type="button">🧾 Riwayat</button>
 </div>
 <div class="row"><input id="search" placeholder="🔍 Cari barang…" style="flex:1;min-width:220px"></div>
-<div id="viewHabis"><div class="grid" id="gridHabis" style="margin-top:14px"></div></div>
-<div id="viewAset" hidden><div class="grid" id="gridAset" style="margin-top:14px"></div></div>
+<div id="viewHabis"><div class="grid" id="gridHabis" style="margin-top:14px"></div><button class="lihatSemua" data-lihat="gridHabis" type="button" hidden>Lihat Semua</button></div>
+<div id="viewAset" hidden><div class="grid" id="gridAset" style="margin-top:14px"></div><button class="lihatSemua" data-lihat="gridAset" type="button" hidden>Lihat Semua</button></div>
 <div id="viewRiwayat" hidden><div class="card"><h2 style="margin-top:0">🧾 Riwayat</h2><div id="histList"></div></div></div>
 <p class="note" id="modeNote">Mode lihat — login admin untuk mencatat.</p>
 </main>
@@ -244,6 +262,7 @@ document.querySelectorAll("[data-habis]").forEach(b=>b.onclick=()=>tandaiHabis(b
 document.querySelectorAll("[data-belilagi]").forEach(b=>b.onclick=()=>beliLagi(b.dataset.belilagi));
 document.querySelectorAll("[data-rusak]").forEach(b=>b.onclick=()=>tandaiRusak(b.dataset.rusak));
 document.querySelectorAll("[data-perbaiki]").forEach(b=>b.onclick=()=>perbaiki(b.dataset.perbaiki));
+cekLihatSemua();
 document.querySelectorAll("[data-foto]").forEach(img=>img.onclick=()=>{const v=ITEMS[img.dataset.foto];if(v&&v.foto){$("fotoBesar").src=v.foto;$("fotoNama").textContent=v.nama+(v.ukuran?" "+v.ukuran:"");const d=$("dlgFoto");if(!d.open)d.showModal();}});
 }
 async function catatHist(v,jenis,catatan){
@@ -371,5 +390,16 @@ if(b&&confirm("Hapus riwayat ini?"))db.ref("stokSite/history/"+b.dataset.delhist
 });
 document.getElementById("closeFoto").onclick=function(){document.getElementById("dlgFoto").close();};
 document.getElementById("dlgFoto").addEventListener("click",function(e){if(e.target.id==="dlgFoto")e.target.close();});
+
+document.querySelectorAll("[data-lihat]").forEach(b=>b.onclick=()=>{
+const g=document.getElementById(b.dataset.lihat);
+const buka=g.classList.toggle("tampil-semua");
+b.textContent=buka?"Tutup":"Lihat Semua";});
+function cekLihatSemua(){
+const batas=window.innerWidth<=760?6:8;
+document.querySelectorAll("[data-lihat]").forEach(b=>{
+const g=document.getElementById(b.dataset.lihat);
+b.hidden=g.children.length<=batas;});}
+window.addEventListener("resize",cekLihatSemua);
 </script>
 </body></html>
