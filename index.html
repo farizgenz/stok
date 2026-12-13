@@ -61,6 +61,18 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 .stat small{font-size:.66rem;line-height:1.25;display:block}
 }
 </style>
+<style id="iconBtnCss">
+.iconBtn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(163,230,53,.55);background:rgba(163,230,53,.12);color:inherit;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.iconBtn.danger{border-color:rgba(239,68,68,.65);background:rgba(239,68,68,.14)}
+.iconBtn.main{flex:1;border-radius:999px}
+#histList{overflow-x:auto}
+#histList table{width:100%;border-collapse:collapse;table-layout:fixed}
+#histList th,#histList td{padding:10px 8px;text-align:left;vertical-align:top;word-break:break-word}
+#histList th:nth-child(1),#histList td:nth-child(1){width:27%}
+#histList th:nth-child(3),#histList td:nth-child(3){width:24%}
+#histList th:nth-child(4),#histList td:nth-child(4){width:52px;text-align:center}
+@media(max-width:480px){#histList th,#histList td{padding:8px 5px;font-size:.82rem}}
+</style>
 </head><body>
 <header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
 <div style="margin-left:auto" class="row"><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
@@ -143,7 +155,7 @@ $("btnAuth").classList.toggle("logout",!!u);
 $("btnAuth").title=u?"Keluar ("+u.email+")":"Login Admin";
 $("fabAdd").hidden=!u;
 $("modeNote").textContent=u?"Mode admin — tekan tombol Habis/Rusak saat barang habis atau rusak, tanggalnya tercatat otomatis.":"Mode lihat — login admin untuk mencatat.";
-paint();});
+paint();paintHist();});
 $("btnAuth").onclick=()=>{if(user)auth.signOut();else $("dlgLogin").showModal();};
 $("closeLogin").onclick=()=>$("dlgLogin").close();
 $("eye").onclick=()=>{const p=$("pass");const sh=p.type==="password";p.type=sh?"text":"password";$("eye").textContent=sh?"🙈":"👁️";};
@@ -203,9 +215,9 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 +(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
 +(user?'<div class="row" style="margin-top:12px">'
-+(aktif?'<button class="btn danger" data-habis="'+v.id+'" type="button" style="flex:1">✔️ Habis</button>'
-:'<button class="btn" data-belilagi="'+v.id+'" type="button" style="flex:1">🛒 Beli Lagi</button>')
-+'<button class="btn ghost" data-edit="'+v.id+'" type="button">Edit</button>'
++(aktif?'<button class="iconBtn main danger" data-habis="'+v.id+'" type="button" title="Tandai habis" aria-label="Tandai habis">✔️</button>'
+:'<button class="iconBtn main" data-belilagi="'+v.id+'" type="button" title="Beli lagi" aria-label="Beli lagi">🛒</button>')
++'<button class="iconBtn" data-edit="'+v.id+'" type="button" title="Edit" aria-label="Edit">✏️</button>'
 +'<button class="btn ghost" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
 ||'<p class="note">Belum ada barang habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>';
 $("gridAset").innerHTML=list("aset").map(v=>{
@@ -220,9 +232,9 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 +(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
 +(user?'<div class="row" style="margin-top:12px">'
-+(rusak?'<button class="btn" data-perbaiki="'+v.id+'" type="button" style="flex:1">🔧 Sudah Diperbaiki</button>'
-:'<button class="btn danger" data-rusak="'+v.id+'" type="button" style="flex:1">⚠️ Rusak</button>')
-+'<button class="btn ghost" data-edit="'+v.id+'" type="button">Edit</button>'
++(rusak?'<button class="iconBtn main" data-perbaiki="'+v.id+'" type="button" title="Sudah diperbaiki" aria-label="Sudah diperbaiki">🔧</button>'
+:'<button class="iconBtn main danger" data-rusak="'+v.id+'" type="button" title="Tandai rusak" aria-label="Tandai rusak">⚠️</button>')
++'<button class="iconBtn" data-edit="'+v.id+'" type="button" title="Edit" aria-label="Edit">✏️</button>'
 +'<button class="btn ghost" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
 ||'<p class="note">Belum ada barang tidak habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>';
 document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(b.dataset.edit));
@@ -232,6 +244,7 @@ document.querySelectorAll("[data-habis]").forEach(b=>b.onclick=()=>tandaiHabis(b
 document.querySelectorAll("[data-belilagi]").forEach(b=>b.onclick=()=>beliLagi(b.dataset.belilagi));
 document.querySelectorAll("[data-rusak]").forEach(b=>b.onclick=()=>tandaiRusak(b.dataset.rusak));
 document.querySelectorAll("[data-perbaiki]").forEach(b=>b.onclick=()=>perbaiki(b.dataset.perbaiki));
+document.querySelectorAll("[data-foto]").forEach(img=>img.onclick=()=>{const v=ITEMS[img.dataset.foto];if(v&&v.foto){$("fotoBesar").src=v.foto;$("fotoNama").textContent=v.nama+(v.ukuran?" "+v.ukuran:"");const d=$("dlgFoto");if(!d.open)d.showModal();}});
 }
 async function catatHist(v,jenis,catatan){
 await db.ref("stokSite/history").push({itemId:v.id||"",namaBarang:v.nama,jenis,catatan:catatan||"",
@@ -264,7 +277,8 @@ const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki
 $("histList").innerHTML=rows.length?'<table><tr><th>Tanggal Pembelian</th><th>Barang</th><th>Lama Pemakaian</th>'+(user?'<th></th>':'')+'</tr>'
 +rows.map(h=>'<tr><td>'+fmtDate(h.beliAt||(ITEMS[h.itemId]&&ITEMS[h.itemId].beliAt)||h.at)+'</td><td>'+esc(h.namaBarang)+' <span class="note">'+(label[h.jenis]||esc(h.jenis))+'</span></td><td>'+esc(lamaPemakaian(h))+'</td>'
 +(user?'<td><button class="btn danger" data-delhist="'+h.id+'" type="button" style="padding:6px 12px" title="Hapus riwayat ini">🗑️</button></td>':'')+'</tr>').join("")+'</table>'
-:'<p class="note">Belum ada riwayat.</p>';}
+:'<p class="note">Belum ada riwayat.</p>';
+document.querySelectorAll("[data-delhist]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus riwayat ini?")){try{await db.ref("stokSite/history/"+b.dataset.delhist).remove();}catch(e){alert("Gagal menghapus riwayat: "+e.message);}}});}
 
 function kompresFoto(file){return new Promise((res,rej)=>{
 const img=new Image();const url=URL.createObjectURL(file);
