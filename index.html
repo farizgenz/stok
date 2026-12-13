@@ -212,8 +212,8 @@ await catatHist(v,"perbaiki","Sudah diperbaiki");}
 function paintHist(){
 const rows=Object.values(HIST).sort((a,b)=>(b.at||0)-(a.at||0));
 const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki:"🔧 Diperbaiki"};
-$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal</th><th>Barang</th><th>Kejadian</th><th>Keterangan</th></tr>'
-+rows.map(h=>'<tr><td>'+fmtDate(h.at)+'</td><td>'+esc(h.namaBarang)+'</td><td>'+(label[h.jenis]||esc(h.jenis))+'</td><td>'+esc(h.catatan||"-")+'</td></tr>').join("")+'</table>'
+$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal</th><th>Barang</th><th>Lama Pemakaian</th></tr>'
++rows.map(h=>'<tr><td>'+fmtDate(h.at)+'</td><td>'+esc(h.namaBarang)+' <span class="note">'+(label[h.jenis]||esc(h.jenis))+'</span></td><td>'+esc(h.catatan||"-")+'</td></tr>').join("")+'</table>'
 :'<p class="note">Belum ada riwayat.</p>';}
 function openItem(id){
 editId=id||null;const v=id?ITEMS[id]:{};
