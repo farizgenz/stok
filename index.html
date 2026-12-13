@@ -209,6 +209,11 @@ await catatHist(v,"rusak","Bertahan "+lama(now-(v.beliAt||now)));}
 async function perbaiki(id){const v={id,...ITEMS[id]};const now=Date.now();
 await db.ref("stokSite/items/"+id).update({status:"dipakai",rusakAt:null,updatedAt:now});
 await catatHist(v,"perbaiki","Sudah diperbaiki");}
+function lamaPemakaian(h){
+const v=ITEMS[h.itemId];
+if(h.jenis==="beli")return "Baru dibeli";
+if(v&&v.beliAt)return lama(h.at-v.beliAt);
+return h.catatan||"-";}
 function paintHist(){
 const rows=Object.values(HIST).sort((a,b)=>(b.at||0)-(a.at||0));
 const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki:"🔧 Diperbaiki"};
