@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StokFariz — Barang Habis Pakai & Inventaris</title>
+<title>StokFariz — Pemakaian Barang</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#07130c;color:#e7f6ec;min-height:100dvh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 60vmax at 12% -10%,rgba(163,230,53,.32),transparent 60%),radial-gradient(55vmax 55vmax at 95% 110%,rgba(254,249,195,.22),transparent 60%),linear-gradient(160deg,#07130c,#0a2e18 55%,#07130c)}
@@ -40,30 +40,30 @@ html[data-theme="light"] dialog{background:#fff;color:#14532d}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
 .dlg{padding:22px;max-height:88dvh;overflow:auto}
 table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid rgba(163,230,53,.22);text-align:left;font-size:.94rem}
+
+.big{font-size:1.25rem;font-weight:800}
 </style></head><body>
 <header><div class="hwrap"><div class="logo">📦 Stok<span>Fariz</span></div>
-<div class="note">Barang habis pakai &amp; tidak habis pakai</div>
+<div class="note">Catatan pemakaian barang</div>
 <div style="margin-left:auto" class="row"><button class="btn ghost" id="btnTheme" type="button">🌙</button>
 <button class="btn ghost" id="btnAuth" type="button">🔐 Login Admin</button></div></div></header>
 <main>
 <div class="stats">
-<div class="stat"><small>🧴 Barang habis pakai</small><b id="stHabis">0</b><small>jenis</small></div>
-<div class="stat"><small>🪑 Barang tidak habis pakai</small><b id="stAset">0</b><small>unit</small></div>
-<div class="stat"><small>⚠️ Stok menipis</small><b id="stLow">0</b><small>perlu restok</small></div>
-<div class="stat"><small>🤝 Sedang dipinjam</small><b id="stPinjam">0</b><small>unit</small></div>
+<div class="stat"><small>🧴 Habis pakai</small><b id="stHabis">0</b><small>barang</small></div>
+<div class="stat"><small>🛒 Total pembelian</small><b id="stBeli">0</b><small>kali</small></div>
+<div class="stat"><small>🪑 Tidak habis pakai</small><b id="stAset">0</b><small>barang</small></div>
+<div class="stat"><small>🔧 Sedang rusak</small><b id="stRusak">0</b><small>barang</small></div>
 </div>
 <div class="tabs">
 <button class="tab on" data-tab="habis" type="button">🧴 Habis Pakai</button>
 <button class="tab" data-tab="aset" type="button">🪑 Tidak Habis Pakai</button>
 <button class="tab" data-tab="riwayat" type="button">🧾 Riwayat</button>
 </div>
-<div class="row"><input id="search" placeholder="🔍 Cari barang, kode, kategori, lokasi…" style="flex:1;min-width:220px">
-<button class="btn ghost" id="btnCsv" type="button">⬇️ Ekspor CSV</button>
-<button class="btn ghost" id="btnPrint" type="button">🖨️ Cetak</button></div>
+<div class="row"><input id="search" placeholder="🔍 Cari barang…" style="flex:1;min-width:220px"></div>
 <div id="viewHabis"><div class="grid" id="gridHabis" style="margin-top:14px"></div></div>
 <div id="viewAset" hidden><div class="grid" id="gridAset" style="margin-top:14px"></div></div>
-<div id="viewRiwayat" hidden><div class="card"><h2 style="margin-top:0">🧾 Riwayat Transaksi</h2><div id="histList"></div></div></div>
-<p class="note" id="modeNote">Mode lihat — login admin untuk menambah/mengubah data.</p>
+<div id="viewRiwayat" hidden><div class="card"><h2 style="margin-top:0">🧾 Riwayat</h2><div id="histList"></div></div></div>
+<p class="note" id="modeNote">Mode lihat — login admin untuk mencatat.</p>
 </main>
 <button class="fab" id="fabAdd" type="button" hidden>+</button>
 
@@ -76,35 +76,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 
 <dialog id="dlgItem"><div class="dlg"><h2 id="itemTitle" style="margin-top:0">➕ Tambah Barang</h2>
 <label>Jenis barang</label><select id="fJenis"><option value="habis">🧴 Habis pakai</option><option value="aset">🪑 Tidak habis pakai</option></select>
-<label>Nama barang</label><input id="fNama" placeholder="Contoh: Kertas A4 / Kursi plastik">
-<label>Kategori</label><input id="fKategori" placeholder="Contoh: ATK / Kebersihan / Furnitur">
-<label>Kode barang</label><input id="fKode" placeholder="Contoh: ATK-001 (boleh kosong)">
-<label>Lokasi simpan</label><input id="fLokasi" placeholder="Contoh: Gudang / Lemari 2">
-<div id="fieldHabis">
-<label>Stok saat ini</label><input id="fStok" type="number" min="0" value="0">
-<label>Satuan</label><input id="fSatuan" placeholder="rim / botol / pack / pcs">
-<label>Stok minimum (peringatan)</label><input id="fMin" type="number" min="0" value="5">
-<label>Tanggal kadaluarsa (opsional)</label><input id="fExp" type="date">
-</div>
-<div id="fieldAset" hidden>
-<label>Jumlah unit</label><input id="fJumlah" type="number" min="1" value="1">
-<label>Kondisi</label><select id="fKondisi"><option>Baik</option><option>Rusak ringan</option><option>Rusak berat</option><option>Dalam perbaikan</option></select>
-<label>Tahun perolehan (opsional)</label><input id="fTahun" type="number" placeholder="2026">
-</div>
-<label>Catatan</label><textarea id="fCatatan" rows="2"></textarea>
+<label>Nama barang</label><input id="fNama" placeholder="Contoh: Pasta gigi / Hardisk eksternal Adata">
+<label>Ukuran / spesifikasi</label><input id="fUkuran" placeholder="Contoh: 250 gram / 4TB">
+<label>Tanggal beli</label><input id="fBeli" type="date">
+<label>Harga beli (opsional)</label><input id="fHarga" type="number" min="0" placeholder="Rp">
+<label>Catatan</label><textarea id="fCatatan" rows="2" placeholder="Beli di mana, merek, dll"></textarea>
 <div class="row" style="margin-top:16px"><button class="btn" id="saveItem" type="button" style="flex:1">💾 Simpan</button>
 <button class="btn ghost" id="closeItem" type="button">Batal</button></div>
 <div class="note" id="itemMsg" style="margin-top:10px"></div></div></dialog>
-
-<dialog id="dlgTrx"><div class="dlg"><h2 id="trxTitle" style="margin-top:0">Transaksi</h2>
-<div class="note" id="trxItem"></div>
-<label>Jenis transaksi</label><select id="tJenis"></select>
-<label>Jumlah</label><input id="tJumlah" type="number" min="1" value="1">
-<label>Nama / keperluan</label><input id="tNama" placeholder="Siapa / untuk apa">
-<label>Catatan</label><input id="tCatatan" placeholder="opsional">
-<div class="row" style="margin-top:16px"><button class="btn" id="saveTrx" type="button" style="flex:1">💾 Simpan Transaksi</button>
-<button class="btn ghost" id="closeTrx" type="button">Batal</button></div>
-<div class="note" id="trxMsg" style="margin-top:10px"></div></div></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -122,7 +101,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-let ITEMS={},HIST={},user=null,tab="habis",editId=null,trxId=null;
+let ITEMS={},HIST={},user=null,tab="habis",editId=null;
 const savedTheme=localStorage.getItem("fgzTheme");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("btnTheme").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";
@@ -130,11 +109,11 @@ $("btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="lig
 document.documentElement.dataset.theme=n;localStorage.setItem("fgzTheme",n);
 $("btnTheme").textContent=n==="light"?"☀️":"🌙";};
 db.ref("stokSite/items").on("value",s=>{ITEMS=s.val()||{};paint();});
-db.ref("stokSite/history").limitToLast(200).on("value",s=>{HIST=s.val()||{};paintHist();});
+db.ref("stokSite/history").limitToLast(300).on("value",s=>{HIST=s.val()||{};paintHist();});
 auth.onAuthStateChanged(u=>{user=u;
 $("btnAuth").textContent=u?"🚪 Keluar ("+u.email+")":"🔐 Login Admin";
 $("fabAdd").hidden=!u;
-$("modeNote").textContent=u?"Mode admin — kamu bisa menambah, mengubah, dan mencatat transaksi.":"Mode lihat — login admin untuk menambah/mengubah data.";
+$("modeNote").textContent=u?"Mode admin — tekan tombol Habis/Rusak saat barang habis atau rusak, tanggalnya tercatat otomatis.":"Mode lihat — login admin untuk mencatat.";
 paint();});
 $("btnAuth").onclick=()=>{if(user)auth.signOut();else $("dlgLogin").showModal();};
 $("closeLogin").onclick=()=>$("dlgLogin").close();
@@ -146,108 +125,112 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;
 document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
 $("viewHabis").hidden=tab!=="habis";$("viewAset").hidden=tab!=="aset";$("viewRiwayat").hidden=tab!=="riwayat";});
 $("search").addEventListener("input",paint);
+const DAY=86400000;
+const fmtDate=t=>t?new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"-";
+function lama(ms){const d=Math.max(0,Math.round(ms/DAY));
+if(d<30)return d+" hari";
+const bl=Math.floor(d/30),sisa=d%30;
+if(bl<12)return bl+" bulan"+(sisa?" "+sisa+" hari":"");
+const th=Math.floor(bl/12),b2=bl%12;
+return th+" tahun"+(b2?" "+b2+" bulan":"");}
+const rupiah=n=>n?"Rp"+Number(n).toLocaleString("id-ID"):"";
 function list(jenis){const q=$("search").value.trim().toLowerCase();
 return Object.entries(ITEMS).map(([id,v])=>({id,...v})).filter(v=>v.jenis===jenis)
-.filter(v=>!q||[v.nama,v.kode,v.kategori,v.lokasi].join(" ").toLowerCase().includes(q))
-.sort((a,b)=>(a.nama||"").localeCompare(b.nama||""));}
+.filter(v=>!q||[v.nama,v.ukuran,v.catatan].join(" ").toLowerCase().includes(q))
+.sort((a,b)=>(b.beliAt||0)-(a.beliAt||0));}
 function paint(){
 const habis=Object.values(ITEMS).filter(v=>v.jenis==="habis");
 const aset=Object.values(ITEMS).filter(v=>v.jenis==="aset");
 $("stHabis").textContent=habis.length;
-$("stAset").textContent=aset.reduce((n,v)=>n+(+v.jumlah||0),0);
-$("stLow").textContent=habis.filter(v=>(+v.stok||0)<=(+v.min||0)).length;
-$("stPinjam").textContent=aset.reduce((n,v)=>n+(+v.dipinjam||0),0);
-$("gridHabis").innerHTML=list("habis").map(v=>{const low=(+v.stok||0)<=(+v.min||0);
-return '<div class="card item"><h3>'+esc(v.nama)+'</h3>'
-+'<span class="badge '+(low?"warn":"ok")+'">Stok '+(+v.stok||0)+' '+esc(v.satuan||"pcs")+(low?" ⚠️ menipis":"")+'</span>'
-+(v.kategori?'<span class="badge">'+esc(v.kategori)+'</span>':"")
-+(v.kode?'<span class="badge">'+esc(v.kode)+'</span>':"")
-+(v.lokasi?'<div class="note">📍 '+esc(v.lokasi)+'</div>':"")
-+(v.exp?'<div class="note">⏳ Kadaluarsa: '+esc(v.exp)+'</div>':"")
+$("stBeli").textContent=habis.reduce((n,v)=>n+(+v.beliCount||1),0);
+$("stAset").textContent=aset.length;
+$("stRusak").textContent=aset.filter(v=>v.status==="rusak").length;
+$("gridHabis").innerHTML=list("habis").map(v=>{
+const cycles=v.cycles?Object.values(v.cycles):[];
+const selesai=cycles.filter(c=>c.habAt);
+const rata=selesai.length?selesai.reduce((n,c)=>n+(c.habAt-c.beliAt),0)/selesai.length:0;
+const aktif=v.status!=="habis";
+const jalan=aktif&&v.beliAt?Date.now()-v.beliAt:0;
+return '<div class="card item"><h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
++(aktif?'<span class="badge ok">🟢 Sedang dipakai</span>':'<span class="badge warn">⚪ Sudah habis</span>')
++'<span class="badge">🛒 Beli '+(+v.beliCount||1)+' kali</span>'
++(rata?'<span class="badge">⏱️ Rata-rata habis '+lama(rata)+'</span>':"")
++(aktif?'<div class="big" style="margin-top:8px">Sudah '+lama(jalan)+' dipakai</div><div class="note">Beli '+fmtDate(v.beliAt)+(v.harga?" · "+rupiah(v.harga):"")+'</div>'
+:'<div class="big" style="margin-top:8px">Habis dalam '+lama((v.habAt||Date.now())-(v.beliAt||Date.now()))+'</div><div class="note">Beli '+fmtDate(v.beliAt)+' → habis '+fmtDate(v.habAt)+'</div>')
++(rata&&aktif?'<div class="note">Perkiraan habis: '+fmtDate(v.beliAt+rata)+'</div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
-+(user?'<div class="row" style="margin-top:12px"><button class="btn" data-trx="'+v.id+'" type="button">↕️ Stok</button>'
++(user?'<div class="row" style="margin-top:12px">'
++(aktif?'<button class="btn danger" data-habis="'+v.id+'" type="button" style="flex:1">✔️ Habis</button>'
+:'<button class="btn" data-belilagi="'+v.id+'" type="button" style="flex:1">🛒 Beli Lagi</button>')
 +'<button class="btn ghost" data-edit="'+v.id+'" type="button">Edit</button>'
-+'<button class="btn danger" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
-||'<p class="note">Belum ada barang habis pakai.</p>';
-$("gridAset").innerHTML=list("aset").map(v=>{const total=+v.jumlah||0,pinjam=+v.dipinjam||0;
-return '<div class="card item"><h3>'+esc(v.nama)+'</h3>'
-+'<span class="badge ok">Tersedia '+(total-pinjam)+' / '+total+' unit</span>'
-+(pinjam?'<span class="badge warn">🤝 Dipinjam '+pinjam+'</span>':"")
-+'<span class="badge">'+esc(v.kondisi||"Baik")+'</span>'
-+(v.kategori?'<span class="badge">'+esc(v.kategori)+'</span>':"")
-+(v.kode?'<span class="badge">'+esc(v.kode)+'</span>':"")
-+(v.lokasi?'<div class="note">📍 '+esc(v.lokasi)+'</div>':"")
-+(v.tahun?'<div class="note">📅 Perolehan '+esc(v.tahun)+'</div>':"")
++'<button class="btn ghost" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
+||'<p class="note">Belum ada barang habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>';
+$("gridAset").innerHTML=list("aset").map(v=>{
+const rusak=v.status==="rusak";
+const akhir=rusak?(v.rusakAt||Date.now()):Date.now();
+return '<div class="card item"><h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
++(rusak?'<span class="badge warn">🔴 Rusak</span>':'<span class="badge ok">🟢 Dipakai</span>')
++(v.harga?'<span class="badge">'+rupiah(v.harga)+'</span>':"")
++'<div class="big" style="margin-top:8px">'+(rusak?"Bertahan ":"Sudah dipakai ")+lama(akhir-(v.beliAt||Date.now()))+'</div>'
++'<div class="note">Beli '+fmtDate(v.beliAt)+(rusak?" → rusak "+fmtDate(v.rusakAt):"")+'</div>'
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
-+(user?'<div class="row" style="margin-top:12px"><button class="btn" data-trx="'+v.id+'" type="button">🤝 Pinjam/Kembali</button>'
++(user?'<div class="row" style="margin-top:12px">'
++(rusak?'<button class="btn" data-perbaiki="'+v.id+'" type="button" style="flex:1">🔧 Sudah Diperbaiki</button>'
+:'<button class="btn danger" data-rusak="'+v.id+'" type="button" style="flex:1">⚠️ Rusak</button>')
 +'<button class="btn ghost" data-edit="'+v.id+'" type="button">Edit</button>'
-+'<button class="btn danger" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
-||'<p class="note">Belum ada barang tidak habis pakai.</p>';
++'<button class="btn ghost" data-del="'+v.id+'" type="button">Hapus</button></div>':"")+'</div>';}).join("")
+||'<p class="note">Belum ada barang tidak habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>';
 document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(b.dataset.edit));
 document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-const v=ITEMS[b.dataset.del];if(confirm('Hapus "'+(v?v.nama:"")+'"?'))await db.ref("stokSite/items/"+b.dataset.del).remove();});
-document.querySelectorAll("[data-trx]").forEach(b=>b.onclick=()=>openTrx(b.dataset.trx));
+const v=ITEMS[b.dataset.del];if(confirm('Hapus "'+(v?v.nama:"")+'" beserta riwayatnya?'))await db.ref("stokSite/items/"+b.dataset.del).remove();});
+document.querySelectorAll("[data-habis]").forEach(b=>b.onclick=()=>tandaiHabis(b.dataset.habis));
+document.querySelectorAll("[data-belilagi]").forEach(b=>b.onclick=()=>beliLagi(b.dataset.belilagi));
+document.querySelectorAll("[data-rusak]").forEach(b=>b.onclick=()=>tandaiRusak(b.dataset.rusak));
+document.querySelectorAll("[data-perbaiki]").forEach(b=>b.onclick=()=>perbaiki(b.dataset.perbaiki));
 }
+async function catatHist(v,jenis,catatan){
+await db.ref("stokSite/history").push({itemId:v.id||"",namaBarang:v.nama,jenis,catatan:catatan||"",at:Date.now(),oleh:user?user.email:""});}
+async function tandaiHabis(id){const v={id,...ITEMS[id]};const now=Date.now();
+if(!confirm('"'+v.nama+'" habis sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
+await db.ref("stokSite/items/"+id).update({status:"habis",habAt:now,updatedAt:now});
+await db.ref("stokSite/items/"+id+"/cycles").push({beliAt:v.beliAt||now,habAt:now});
+await catatHist(v,"habis","Habis dalam "+lama(now-(v.beliAt||now)));}
+async function beliLagi(id){const v={id,...ITEMS[id]};const now=Date.now();
+await db.ref("stokSite/items/"+id).update({status:"dipakai",beliAt:now,habAt:null,
+beliCount:(+v.beliCount||1)+1,updatedAt:now});
+await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1));}
+async function tandaiRusak(id){const v={id,...ITEMS[id]};const now=Date.now();
+if(!confirm('"'+v.nama+'" rusak sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
+await db.ref("stokSite/items/"+id).update({status:"rusak",rusakAt:now,updatedAt:now});
+await catatHist(v,"rusak","Bertahan "+lama(now-(v.beliAt||now)));}
+async function perbaiki(id){const v={id,...ITEMS[id]};const now=Date.now();
+await db.ref("stokSite/items/"+id).update({status:"dipakai",rusakAt:null,updatedAt:now});
+await catatHist(v,"perbaiki","Sudah diperbaiki");}
 function paintHist(){
 const rows=Object.values(HIST).sort((a,b)=>(b.at||0)-(a.at||0));
-$("histList").innerHTML=rows.length?'<table><tr><th>Waktu</th><th>Barang</th><th>Transaksi</th><th>Jumlah</th><th>Nama/Keperluan</th></tr>'
-+rows.map(h=>'<tr><td>'+new Date(h.at).toLocaleString("id-ID")+'</td><td>'+esc(h.namaBarang)+'</td><td>'+esc(h.jenis)+'</td><td>'+h.jumlah+'</td><td>'+esc(h.nama||"-")+(h.catatan?" — "+esc(h.catatan):"")+'</td></tr>').join("")+'</table>'
-:'<p class="note">Belum ada transaksi.</p>';
-}
-$("fJenis").onchange=()=>{const h=$("fJenis").value==="habis";$("fieldHabis").hidden=!h;$("fieldAset").hidden=h;};
+const label={beli:"🛒 Beli",habis:"✔️ Habis",rusak:"⚠️ Rusak",perbaiki:"🔧 Diperbaiki"};
+$("histList").innerHTML=rows.length?'<table><tr><th>Tanggal</th><th>Barang</th><th>Kejadian</th><th>Keterangan</th></tr>'
++rows.map(h=>'<tr><td>'+fmtDate(h.at)+'</td><td>'+esc(h.namaBarang)+'</td><td>'+(label[h.jenis]||esc(h.jenis))+'</td><td>'+esc(h.catatan||"-")+'</td></tr>').join("")+'</table>'
+:'<p class="note">Belum ada riwayat.</p>';}
 function openItem(id){
 editId=id||null;const v=id?ITEMS[id]:{};
-$("itemTitle").textContent=id?"✏️ Edit Barang":"➕ Tambah Barang";
-$("fJenis").value=v.jenis||(tab==="aset"?"aset":"habis");$("fJenis").onchange();
-$("fNama").value=v.nama||"";$("fKategori").value=v.kategori||"";$("fKode").value=v.kode||"";
-$("fLokasi").value=v.lokasi||"";$("fStok").value=v.stok??0;$("fSatuan").value=v.satuan||"";
-$("fMin").value=v.min??5;$("fExp").value=v.exp||"";$("fJumlah").value=v.jumlah??1;
-$("fKondisi").value=v.kondisi||"Baik";$("fTahun").value=v.tahun||"";$("fCatatan").value=v.catatan||"";
+$("itemTitle").textContent=id?"✏️ Edit Barang":"➕ Catat Pembelian";
+$("fJenis").value=v.jenis||(tab==="aset"?"aset":"habis");
+$("fNama").value=v.nama||"";$("fUkuran").value=v.ukuran||"";
+$("fBeli").value=v.beliAt?new Date(v.beliAt).toISOString().slice(0,10):new Date().toISOString().slice(0,10);
+$("fHarga").value=v.harga||"";$("fCatatan").value=v.catatan||"";
 $("itemMsg").textContent="";$("dlgItem").showModal();}
 $("fabAdd").onclick=()=>openItem(null);
 $("closeItem").onclick=()=>$("dlgItem").close();
 $("saveItem").onclick=async()=>{
-const jenis=$("fJenis").value;
-const data={jenis,nama:$("fNama").value.trim(),kategori:$("fKategori").value.trim(),
-kode:$("fKode").value.trim(),lokasi:$("fLokasi").value.trim(),catatan:$("fCatatan").value.trim(),
-updatedAt:Date.now()};
+const data={jenis:$("fJenis").value,nama:$("fNama").value.trim(),ukuran:$("fUkuran").value.trim(),
+beliAt:$("fBeli").value?new Date($("fBeli").value+"T12:00:00").getTime():Date.now(),
+harga:+$("fHarga").value||0,catatan:$("fCatatan").value.trim(),updatedAt:Date.now()};
 if(!data.nama){$("itemMsg").textContent="Nama barang wajib diisi.";return;}
-if(jenis==="habis"){Object.assign(data,{stok:+$("fStok").value||0,satuan:$("fSatuan").value.trim()||"pcs",
-min:+$("fMin").value||0,exp:$("fExp").value});}
-else{Object.assign(data,{jumlah:+$("fJumlah").value||1,kondisi:$("fKondisi").value,
-tahun:$("fTahun").value,dipinjam:(editId&&ITEMS[editId].dipinjam)||0});}
-try{if(editId)await db.ref("stokSite/items/"+editId).update(data);
-else{data.createdAt=Date.now();await db.ref("stokSite/items").push(data);}
+try{
+if(editId)await db.ref("stokSite/items/"+editId).update(data);
+else{data.status="dipakai";data.beliCount=1;data.createdAt=Date.now();
+const ref=await db.ref("stokSite/items").push(data);
+await catatHist({id:ref.key,nama:data.nama},"beli","Pembelian pertama");}
 $("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message;}};
-function openTrx(id){trxId=id;const v=ITEMS[id];
-$("trxItem").textContent=v.nama;
-$("tJenis").innerHTML=v.jenis==="habis"
-?'<option value="masuk">➕ Stok masuk</option><option value="keluar">➖ Stok keluar / dipakai</option>'
-:'<option value="pinjam">🤝 Dipinjam</option><option value="kembali">↩️ Dikembalikan</option>';
-$("tJumlah").value=1;$("tNama").value="";$("tCatatan").value="";$("trxMsg").textContent="";
-$("dlgTrx").showModal();}
-$("closeTrx").onclick=()=>$("dlgTrx").close();
-$("saveTrx").onclick=async()=>{
-const v=ITEMS[trxId],jenis=$("tJenis").value,jumlah=Math.max(1,+$("tJumlah").value||1);
-const upd={updatedAt:Date.now()};
-if(v.jenis==="habis"){
-const stok=+v.stok||0;
-if(jenis==="keluar"&&jumlah>stok){$("trxMsg").textContent="Stok hanya "+stok+", tidak cukup.";return;}
-upd.stok=jenis==="masuk"?stok+jumlah:stok-jumlah;}
-else{const pinjam=+v.dipinjam||0,total=+v.jumlah||0;
-if(jenis==="pinjam"&&pinjam+jumlah>total){$("trxMsg").textContent="Unit tersedia hanya "+(total-pinjam)+".";return;}
-if(jenis==="kembali"&&jumlah>pinjam){$("trxMsg").textContent="Yang sedang dipinjam hanya "+pinjam+".";return;}
-upd.dipinjam=jenis==="pinjam"?pinjam+jumlah:pinjam-jumlah;}
-try{await db.ref("stokSite/items/"+trxId).update(upd);
-await db.ref("stokSite/history").push({itemId:trxId,namaBarang:v.nama,jenis,jumlah,
-nama:$("tNama").value.trim(),catatan:$("tCatatan").value.trim(),at:Date.now(),oleh:user?user.email:""});
-$("dlgTrx").close();}catch(e){$("trxMsg").textContent="Gagal: "+e.message;}};
-$("btnCsv").onclick=()=>{
-const rows=[["Jenis","Nama","Kategori","Kode","Lokasi","Stok/Jumlah","Satuan/Kondisi","Dipinjam","Catatan"]];
-Object.values(ITEMS).forEach(v=>rows.push([v.jenis==="habis"?"Habis pakai":"Tidak habis pakai",v.nama,v.kategori||"",v.kode||"",v.lokasi||"",
-v.jenis==="habis"?(v.stok||0):(v.jumlah||0),v.jenis==="habis"?(v.satuan||""):(v.kondisi||""),v.dipinjam||0,v.catatan||""]));
-const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
-a.download="stokfariz.csv";a.click();};
-$("btnPrint").onclick=()=>window.print();
 </script></body></html>
