@@ -246,7 +246,7 @@ if(tab==="riwayat"){$("katFilter").innerHTML="";return;}
 const kats=[...new Set(Object.values(ITEMS).filter(x=>x.jenis===tab).map(x=>x.kategori).filter(Boolean))].sort();
 if(filterKat&&!kats.includes(filterKat))filterKat="";
 $("katFilter").innerHTML=kats.length?'<button class="katBtn'+(filterKat?"":" on")+'" data-katfilter="" type="button">Semua</button>'
-+kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>'+(user?'<button class="katBtn delKat" data-delkat="'+esc(k)+'" type="button" title="Hapus kategori" style="color:#ef4444">✕</button>':"")).join(""):"";
++kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>'+(user?'<button class="katBtn delKat" data-delkat="'+esc(k)+'" type="button" title="Hapus kategori" style="color:#fff;background:#ef4444;border-color:#ef4444;font-weight:900">✕ Hapus kategori ini</button>':"")).join(""):"";
 document.querySelectorAll("[data-katfilter]").forEach(b=>b.onclick=()=>{filterKat=b.dataset.katfilter;paint();});
 document.querySelectorAll("[data-delkat]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkat;
 const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
@@ -400,7 +400,7 @@ await catatHist({id:ref.key,nama:data.nama,beliAt:data.beliAt},"beli","Pembelian
 $("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message+(String(e.message).includes("PERMISSION")?" — pastikan login sebagai farizzen11@gmail.com.":"");}};
 </script><style id="clearXCss">
 .clearx-wrap{position:relative;display:block;width:100%}
-.clearx-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:none;background:rgba(128,128,128,.35);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:5;padding:0}
+.clearx-btn{position:absolute;right:10px;z-index:50;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:none;background:rgba(128,128,128,.35);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:5;padding:0}
 .clearx-btn:hover{background:rgba(220,38,38,.75)}
 .clearx-wrap.has-val .clearx-btn{display:flex}
 .clearx-wrap input,.clearx-wrap textarea{padding-right:44px!important}
@@ -430,6 +430,8 @@ function scan(){document.querySelectorAll("input,textarea").forEach(pasang);}
 scan();
 new MutationObserver(function(){scan();}).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(scan,1500);
+setInterval(function(){document.querySelectorAll(".clearx-wrap").forEach(function(w){
+var el=w.querySelector("input,textarea");if(el)w.classList.toggle("has-val",!!el.value);});},600);
 })();
 </script>
 <script>
