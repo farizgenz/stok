@@ -246,8 +246,12 @@ if(tab==="riwayat"){$("katFilter").innerHTML="";return;}
 const kats=[...new Set(Object.values(ITEMS).filter(x=>x.jenis===tab).map(x=>x.kategori).filter(Boolean))].sort();
 if(filterKat&&!kats.includes(filterKat))filterKat="";
 $("katFilter").innerHTML=kats.length?'<button class="katBtn'+(filterKat?"":" on")+'" data-katfilter="" type="button">Semua</button>'
-+kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>').join(""):"";
-document.querySelectorAll("[data-katfilter]").forEach(b=>b.onclick=()=>{filterKat=b.dataset.katfilter;paint();});}
++kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>'+(user?'<button class="katBtn delKat" data-delkat="'+esc(k)+'" type="button" title="Hapus kategori" style="color:#ef4444">✕</button>':"")).join(""):"";
+document.querySelectorAll("[data-katfilter]").forEach(b=>b.onclick=()=>{filterKat=b.dataset.katfilter;paint();});
+document.querySelectorAll("[data-delkat]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkat;
+const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
+if(!confirm('Hapus kategori "'+k+'"? Kategori akan dilepas dari '+ids.length+' barang (barangnya tidak ikut terhapus).'))return;
+try{for(const id of ids)await db.ref("stokSite/items/"+id).update({kategori:""});filterKat="";}catch(e){alert("Gagal hapus kategori: "+e.message);}});}
 function paint(){
 paintKat();
 const habis=Object.values(ITEMS).filter(v=>v.jenis==="habis");
