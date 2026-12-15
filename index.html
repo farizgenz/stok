@@ -246,7 +246,7 @@ if(tab==="riwayat"){$("katFilter").innerHTML="";return;}
 const kats=[...new Set(Object.values(ITEMS).filter(x=>x.jenis===tab).map(x=>x.kategori).filter(Boolean))].sort();
 if(filterKat&&!kats.includes(filterKat))filterKat="";
 $("katFilter").innerHTML=kats.length?'<button class="katBtn'+(filterKat?"":" on")+'" data-katfilter="" type="button">Semua</button>'
-+kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>'+(user?'<button class="katBtn delKat" data-delkat="'+esc(k)+'" type="button" title="Hapus kategori" style="color:#fff;background:#ef4444;border-color:#ef4444;font-weight:900">✕ Hapus kategori ini</button>':"")).join(""):"";
++kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>').join(""):"";
 document.querySelectorAll("[data-katfilter]").forEach(b=>b.onclick=()=>{filterKat=b.dataset.katfilter;paint();});
 document.querySelectorAll("[data-delkat]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkat;
 const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
@@ -372,8 +372,14 @@ $("fJenis").value=v.jenis||(tab==="aset"?"aset":"habis");
 $("fNama").value=v.nama||"";
 $("fKategori").value=v.kategori||"";
 const kats=[...new Set(Object.values(ITEMS).map(x=>x.kategori).filter(Boolean))];
-$("katChips").innerHTML=kats.map(k=>'<button type="button" class="badge" data-kat="'+esc(k)+'" style="cursor:pointer;border:1px solid rgba(163,230,53,.6)">🏷️ '+esc(k)+'</button>').join("");
-document.querySelectorAll("[data-kat]").forEach(b=>b.onclick=()=>{$("fKategori").value=b.dataset.kat;});$("fUkuran").value=v.ukuran||"";
+$("katChips").innerHTML=kats.map(k=>'<span class="badge" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(163,230,53,.6)"><button type="button" data-kat="'+esc(k)+'" style="cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0">🏷️ '+esc(k)+'</button><button type="button" data-delkatchip="'+esc(k)+'" title="Hapus kategori" style="cursor:pointer;background:#ef4444;color:#fff;border:0;border-radius:50%;width:18px;height:18px;line-height:1;font-size:12px;padding:0">✕</button></span>').join("");
+document.querySelectorAll("[data-kat]").forEach(b=>b.onclick=()=>{$("fKategori").value=b.dataset.kat;});
+document.querySelectorAll("[data-delkatchip]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkatchip;
+const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
+if(!confirm('Hapus kategori "'+k+'"? Kategori dilepas dari '+ids.length+' barang, barangnya tidak ikut terhapus.'))return;
+try{for(const id of ids)await db.ref("stokSite/items/"+id).update({kategori:""});
+if($("fKategori").value===k)$("fKategori").value="";b.parentElement.remove();}
+catch(e){alert("Gagal hapus kategori: "+e.message);}});$("fUkuran").value=v.ukuran||"";
 $("fBeli").value=v.beliAt?new Date(v.beliAt).toISOString().slice(0,10):new Date().toISOString().slice(0,10);
 $("fKondisiBeli").value=v.kondisiBeli||"baru";$("fHarga").value=v.harga||"";$("fCatatan").value=v.catatan||"";
 fotoData=v.foto||"";fileData=v.fileData||"";fileName=v.fileName||"";
