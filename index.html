@@ -254,9 +254,9 @@ function paintKat(){
 if(tab==="riwayat"){$("katFilter").innerHTML="";return;}
 const kats=[...new Set(Object.values(ITEMS).filter(x=>x.jenis===tab).map(x=>x.kategori).filter(Boolean))].sort();
 if(filterKat&&!kats.includes(filterKat))filterKat="";
-$("katFilter").innerHTML=kats.length?'<button class="katBtn'+(filterKat?"":" on")+'" data-katfilter="" type="button">Semua</button>'
-+kats.map(k=>'<button class="katBtn'+(filterKat===k?" on":"")+'" data-katfilter="'+esc(k)+'" type="button">🏷️ '+esc(k)+'</button>').join(""):"";
-document.querySelectorAll("[data-katfilter]").forEach(b=>b.onclick=()=>{filterKat=b.dataset.katfilter;paint();});
+$("katFilter").innerHTML=kats.length?'<select id="katSelect" aria-label="Filter kategori" style="width:100%;max-width:420px;padding:12px 15px;border:2px solid #bbf7d0;border-radius:14px;font-size:1rem;font-weight:700;background:rgba(255,255,255,.85);color:#14532d;cursor:pointer"><option value="">🏷️ Semua kategori</option>'
++kats.map(k=>'<option value="'+esc(k)+'"'+(filterKat===k?" selected":"")+'>🏷️ '+esc(k)+'</option>').join("")+'</select>':"";
+const ks=$("katSelect");if(ks)ks.onchange=()=>{filterKat=ks.value;paint();};
 document.querySelectorAll("[data-delkat]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkat;
 const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
 if(!confirm('Hapus kategori "'+k+'"? Kategori akan dilepas dari '+ids.length+' barang (barangnya tidak ikut terhapus).'))return;
