@@ -314,15 +314,28 @@ document.querySelectorAll("[data-foto]").forEach(img=>img.onclick=()=>{const v=I
 async function catatHist(v,jenis,catatan){
 await db.ref("stokSite/history").push({itemId:v.id||"",namaBarang:v.nama,jenis,catatan:catatan||"",
 beliAt:v.beliAt||Date.now(),at:Date.now(),oleh:user?user.email:""});}
-async function tandaiHabis(id){const v={id,...ITEMS[id]};const now=Date.now();
-if(!confirm('"'+v.nama+'" habis sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
-await db.ref("stokSite/items/"+id).update({status:"habis",habAt:now,updatedAt:now});
+let tglCallback=null;
+function pilihTanggal(judul,desc,cb){
+$("tglJudul").textContent=judul;$("tglDesc").textContent=desc;
+$("tglInput").value=new Date().toLocaleDateString("en-CA");
+tglCallback=cb;$("dlgTanggal").showModal();}
+$("tglBatal").onclick=()=>$("dlgTanggal").close();
+$("tglSimpan").onclick=()=>{const v=$("tglInput").value;if(!v){alert("Pilih tanggalnya dulu ya.");return;}
+$("dlgTanggal").close();if(tglCallback)tglCallback(new Date(v+"T12:00:00").getTime());};
+async function tandaiHabis(id){const v={id,...ITEMS[id]};
+pilihTanggal("✔️ "+v.nama+" habis tanggal berapa?",
+"Boleh tanggal lama, supaya barang yang sudah lama habis tetap terinput dan terhitung lama pemakaiannya. Dibeli: "+fmtDate(v.beliAt),
+async now=>{
+await db.ref("stokSite/items/"+id).update({status:"habis",habAt:now,updatedAt:Date.now()});
 await db.ref("stokSite/items/"+id+"/cycles").push({beliAt:v.beliAt||now,habAt:now});
-await catatHist(v,"habis","Habis dalam "+lama(now-(v.beliAt||now)));}
-async function beliLagi(id){const v={id,...ITEMS[id]};const now=Date.now();
+await catatHist(v,"habis","Habis dalam "+lama(now-(v.beliAt||now)));});}
+async function beliLagi(id){const v={id,...ITEMS[id]};
+pilihTanggal("🛒 "+v.nama+" dibeli lagi tanggal berapa?",
+"Boleh tanggal lama, supaya pembelian yang sudah lama tetap terinput dan terhitung jumlah pembeliannya.",
+async now=>{
 await db.ref("stokSite/items/"+id).update({status:"dipakai",beliAt:now,habAt:null,
-beliCount:(+v.beliCount||1)+1,updatedAt:now});
-v.beliAt=now;await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1));}
+beliCount:(+v.beliCount||1)+1,updatedAt:Date.now()});
+v.beliAt=now;await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1));});}
 async function tandaiRusak(id){const v={id,...ITEMS[id]};const now=Date.now();
 if(!confirm('"'+v.nama+'" rusak sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
 await db.ref("stokSite/items/"+id).update({status:"rusak",rusakAt:now,updatedAt:now});
@@ -467,4 +480,13 @@ window.addEventListener("resize",cekLihatSemua);
 document.getElementById("logoStok").onclick=function(){
 filterRusak=false;bukaTab("habis");paint();window.scrollTo({top:0,behavior:"smooth"});};
 </script>
+<dialog id="dlgTanggal" style="border:0;border-radius:22px;padding:22px;max-width:400px;width:92vw">
+<h3 id="tglJudul" style="margin-top:0">Pilih tanggal</h3>
+<p id="tglDesc" class="note"></p>
+<label style="font-weight:700;display:block;margin:12px 0 6px">Tanggal</label>
+<input id="tglInput" type="date" style="width:100%;padding:13px 15px;border:2px solid #bbf7d0;border-radius:14px;font-size:1rem">
+<div style="display:flex;gap:10px;margin-top:18px">
+<button id="tglBatal" type="button" style="flex:1;padding:13px;border-radius:999px;border:0;font-weight:800;background:#e5e7eb;cursor:pointer">Batal</button>
+<button id="tglSimpan" type="button" style="flex:1;padding:13px;border-radius:999px;border:0;font-weight:800;background:linear-gradient(90deg,#0a7a2e,#22c55e);color:#fff;cursor:pointer">Simpan</button>
+</div></dialog>
 </body></html>
