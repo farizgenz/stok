@@ -282,6 +282,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 +(aktif?'<div class="big" style="margin-top:8px">Sudah '+lama(jalan)+' dipakai</div><div class="note">Beli '+fmtDate(v.beliAt)+(v.harga?" · "+rupiah(v.harga):"")+'</div>'
 :'<div class="big" style="margin-top:8px">Habis dalam '+lama((v.habAt||Date.now())-(v.beliAt||Date.now()))+'</div><div class="note">Beli '+fmtDate(v.beliAt)+' → habis '+fmtDate(v.habAt)+'</div>')
 +(rata&&aktif?'<div class="note">Perkiraan habis: '+fmtDate(v.beliAt+rata)+'</div>':"")
++((+v.beliCount||1)>1?'<div class="note">🛒 Pertama kali dibeli: '+fmtDate(v.firstBeliAt||(cycles.length?Math.min(...cycles.map(c=>c.beliAt||Infinity)):v.beliAt))+' · sudah beli '+(+v.beliCount||1)+' kali</div>':"")
 +(v.kategori?'<span class="badge">🏷️ '+esc(v.kategori)+'</span>':"")
 +(v.kondisiBeli?'<span class="badge">'+(v.kondisiBeli==="bekas"?"♻️ Bekas":"✨ Baru")+'</span>':"")
 +(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
@@ -345,7 +346,7 @@ pilihTanggal("🛒 "+v.nama+" dibeli lagi tanggal berapa?",
 async now=>{
 if(v.habAt&&now<v.habAt){alert("Tanggal beli lagi tidak boleh sebelum tanggal habis ("+fmtDate(v.habAt)+"). Pilih tanggal lain ya.");return;}
 await db.ref("stokSite/items/"+id).update({status:"dipakai",beliAt:now,habAt:null,
-beliCount:(+v.beliCount||1)+1,updatedAt:Date.now()});
+beliCount:(+v.beliCount||1)+1,firstBeliAt:v.firstBeliAt||v.beliAt||now,updatedAt:Date.now()});
 v.beliAt=now;await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1),now);});}
 async function tandaiRusak(id){const v={id,...ITEMS[id]};const now=Date.now();
 if(!confirm('"'+v.nama+'" rusak sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
@@ -424,7 +425,7 @@ if(editId){const lama=ITEMS[editId]||{};
 if(data.foto===(lama.foto||""))delete data.foto;
 if(data.fileData===(lama.fileData||"")){delete data.fileData;delete data.fileName;}
 await db.ref("stokSite/items/"+editId).update(data);}
-else{data.status="dipakai";data.beliCount=1;data.createdAt=Date.now();
+else{data.status="dipakai";data.beliCount=1;data.firstBeliAt=data.beliAt;data.createdAt=Date.now();
 const ref=await db.ref("stokSite/items").push(data);
 await catatHist({id:ref.key,nama:data.nama,beliAt:data.beliAt},"beli","Pembelian pertama");}
 $("dlgItem").close();}catch(e){$("itemMsg").textContent="Gagal menyimpan: "+e.message+(String(e.message).includes("PERMISSION")?" — pastikan login sebagai farizzen11@gmail.com.":"");}};
