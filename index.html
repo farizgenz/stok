@@ -149,8 +149,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <dialog id="dlgItem"><div class="dlg"><h2 id="itemTitle" style="margin-top:0">➕ Tambah Barang</h2>
 <label>Jenis barang</label><select id="fJenis"><option value="habis">🧴 Habis pakai</option><option value="aset">🪑 Tidak habis pakai</option></select>
 <label>Nama barang</label><input id="fNama" placeholder="Contoh: Pasta gigi / Hardisk eksternal Adata">
-<label>Kategori</label><select id="fKategoriSelect"></select>
-<input id="fKategori" placeholder="Nama kategori baru, mis. Elektronik" style="display:none;margin-top:8px">
+<label>Kategori (boleh pilih lebih dari 1)</label>
+<div id="fKategoriList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+<input id="fKategori" placeholder="Kategori baru, pisahkan koma kalau lebih dari 1. Mis: Elektronik, Dapur" style="margin-top:8px">
 <div id="katChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
 <label>Ukuran / spesifikasi</label><input id="fUkuran" placeholder="Contoh: 250 gram / 4TB">
 <label>Kondisi saat beli</label><select id="fKondisiBeli"><option value="baru">✨ Baru</option><option value="bekas">♻️ Bekas</option></select>
@@ -194,14 +195,14 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-let ITEMS={},HIST={},user=null,tab="habis",editId=null,fotoData="",fileData="",fileName="",filterRusak=false,filterKat="";
+let ITEMS={},HIST={},user=null,tab="habis",dataSiap=false,editId=null,fotoData="",fileData="",fileName="",filterRusak=false,filterKat="";
 const savedTheme=localStorage.getItem("fgzTheme");
 if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("btnTheme").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";
 $("btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";
 document.documentElement.dataset.theme=n;localStorage.setItem("fgzTheme",n);
 $("btnTheme").textContent=n==="light"?"☀️":"🌙";};
-db.ref("stokSite/items").on("value",s=>{ITEMS=s.val()||{};paint();paintHist();});
+db.ref("stokSite/items").on("value",s=>{ITEMS=s.val()||{};dataSiap=true;paint();paintHist();});
 db.ref("stokSite/history").limitToLast(300).on("value",s=>{HIST=s.val()||{};paintHist();});
 auth.onAuthStateChanged(u=>{user=u;
 $("btnAuth").innerHTML=u?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>':"🔐";
@@ -246,30 +247,32 @@ return th+" tahun"+(b2?" "+b2+" bulan":"");}
 const rupiah=n=>n?"Rp"+Number(n).toLocaleString("id-ID"):"";
 function list(jenis){const q=$("search").value.trim().toLowerCase();
 return Object.entries(ITEMS).map(([id,v])=>({id,...v})).filter(v=>v.jenis===jenis)
-.filter(v=>!q||[v.nama,v.ukuran,v.catatan,v.kategori].join(" ").toLowerCase().includes(q))
+.filter(v=>!q||[v.nama,v.ukuran,v.catatan,katList(v).join(" ")].join(" ").toLowerCase().includes(q))
 .filter(v=>!filterRusak||v.status==="rusak")
-.filter(v=>!filterKat||v.kategori===filterKat)
+.filter(v=>!filterKat||katList(v).includes(filterKat))
 .sort((a,b)=>(b.beliAt||0)-(a.beliAt||0));}
 
 function paintKat(){
 if(tab==="riwayat"){$("katFilter").innerHTML="";return;}
-const kats=[...new Set(Object.values(ITEMS).filter(x=>x.jenis===tab).map(x=>x.kategori).filter(Boolean))].sort();
+if(!dataSiap){$("katFilter").innerHTML='<select disabled aria-label="Filter kategori" style="width:100%;max-width:420px;padding:12px 15px;border:2px solid #bbf7d0;border-radius:14px;font-size:1rem;font-weight:700;background:rgba(255,255,255,.85);color:#14532d;opacity:.6"><option>🏷️ Memuat kategori…</option></select>';return;}
+const kats=[...new Set(Object.values(ITEMS).filter(x=>x.jenis===tab).flatMap(x=>katList(x)))].sort();
 if(filterKat&&!kats.includes(filterKat))filterKat="";
 $("katFilter").innerHTML=kats.length?'<select id="katSelect" aria-label="Filter kategori" style="width:100%;max-width:420px;padding:12px 15px;border:2px solid #bbf7d0;border-radius:14px;font-size:1rem;font-weight:700;background:rgba(255,255,255,.85);color:#14532d;cursor:pointer"><option value="">🏷️ Semua kategori</option>'
 +kats.map(k=>'<option value="'+esc(k)+'"'+(filterKat===k?" selected":"")+'>🏷️ '+esc(k)+'</option>').join("")+'</select>':"";
 const ks=$("katSelect");if(ks)ks.onchange=()=>{filterKat=ks.value;paint();};
 document.querySelectorAll("[data-delkat]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkat;
-const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
+const ids=Object.entries(ITEMS).filter(([id,v])=>katList(v).includes(k)).map(([id])=>id);
 if(!confirm('Hapus kategori "'+k+'"? Kategori akan dilepas dari '+ids.length+' barang (barangnya tidak ikut terhapus).'))return;
-try{for(const id of ids)await db.ref("stokSite/items/"+id).update({kategori:""});filterKat="";}catch(e){alert("Gagal hapus kategori: "+e.message);}});}
+try{for(const id of ids){const vv=ITEMS[id];const sisa=katList(vv).filter(x=>x!==k);await db.ref("stokSite/items/"+id).update({kategoris:sisa,kategori:sisa[0]||""});}filterKat="";}catch(e){alert("Gagal hapus kategori: "+e.message);}});}
+const katList=v=>v.kategoris&&v.kategoris.length?v.kategoris:(v.kategori?[v.kategori]:[]);
 function paint(){
 paintKat();
 const habis=Object.values(ITEMS).filter(v=>v.jenis==="habis");
 const aset=Object.values(ITEMS).filter(v=>v.jenis==="aset");
-$("stHabis").textContent=habis.length;
-$("stBeli").textContent=habis.reduce((n,v)=>n+(+v.beliCount||1),0);
-$("stAset").textContent=aset.length;
-$("stRusak").textContent=aset.filter(v=>v.status==="rusak").length;
+$("stHabis").textContent=dataSiap?habis.length:"…";
+$("stBeli").textContent=dataSiap?habis.reduce((n,v)=>n+(+v.beliCount||1),0):"…";
+$("stAset").textContent=dataSiap?aset.length:"…";
+$("stRusak").textContent=dataSiap?aset.filter(v=>v.status==="rusak").length:"…";
 $("gridHabis").innerHTML=list("habis").map(v=>{
 const cycles=v.cycles?Object.values(v.cycles):[];
 const selesai=cycles.filter(c=>c.habAt);
@@ -284,7 +287,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 :'<div class="big" style="margin-top:8px">Habis dalam '+lama((v.habAt||Date.now())-(v.beliAt||Date.now()))+'</div><div class="note">Beli '+fmtDate(v.beliAt)+' → habis '+fmtDate(v.habAt)+'</div>')
 +(rata&&aktif?'<div class="note">Perkiraan habis: '+fmtDate(v.beliAt+rata)+'</div>':"")
 +((+v.beliCount||1)>1?'<div class="note">🛒 Pertama kali dibeli: '+fmtDate(v.firstBeliAt||(cycles.length?Math.min(...cycles.map(c=>c.beliAt||Infinity)):v.beliAt))+' · sudah beli '+(+v.beliCount||1)+' kali</div>':"")
-+(v.kategori?'<span class="badge">🏷️ '+esc(v.kategori)+'</span>':"")
++katList(v).map(k=>'<span class="badge">🏷️ '+esc(k)+'</span>').join("")
 +(v.kondisiBeli?'<span class="badge">'+(v.kondisiBeli==="bekas"?"♻️ Bekas":"✨ Baru")+'</span>':"")
 +(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
@@ -293,7 +296,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 :'<button class="iconBtn main" data-belilagi="'+v.id+'" type="button" title="Beli lagi" aria-label="Beli lagi">🛒</button>')
 +'<button class="iconBtn" data-edit="'+v.id+'" type="button" title="Edit" aria-label="Edit">✏️</button>'
 +'<button class="iconBtn danger" data-del="'+v.id+'" type="button" title="Hapus" aria-label="Hapus"><svg class="trashIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>':"")+'</div>';}).join("")
-||'<p class="note">Belum ada barang habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>';
+||(dataSiap?'<p class="note">Belum ada barang habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>':'<p class="note">⏳ Memuat barang…</p>');
 $("gridAset").innerHTML=list("aset").map(v=>{
 const rusak=v.status==="rusak";
 const akhir=rusak?(v.rusakAt||Date.now()):Date.now();
@@ -302,7 +305,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 +(v.harga?'<span class="badge">'+rupiah(v.harga)+'</span>':"")
 +'<div class="big" style="margin-top:8px">'+(rusak?"Bertahan ":"Sudah dipakai ")+lama(akhir-(v.beliAt||Date.now()))+'</div>'
 +'<div class="note">Beli '+fmtDate(v.beliAt)+(rusak?" → rusak "+fmtDate(v.rusakAt):"")+'</div>'
-+(v.kategori?'<span class="badge">🏷️ '+esc(v.kategori)+'</span>':"")
++katList(v).map(k=>'<span class="badge">🏷️ '+esc(k)+'</span>').join("")
 +(v.kondisiBeli?'<span class="badge">'+(v.kondisiBeli==="bekas"?"♻️ Bekas":"✨ Baru")+'</span>':"")
 +(v.fileData?'<div style="margin-top:8px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#a3e635;font-weight:700">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
 +(v.catatan?'<div class="note">'+esc(v.catatan)+'</div>':"")
@@ -311,7 +314,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 :'<button class="iconBtn main danger" data-rusak="'+v.id+'" type="button" title="Tandai rusak" aria-label="Tandai rusak">⚠️</button>')
 +'<button class="iconBtn" data-edit="'+v.id+'" type="button" title="Edit" aria-label="Edit">✏️</button>'
 +'<button class="iconBtn danger" data-del="'+v.id+'" type="button" title="Hapus" aria-label="Hapus"><svg class="trashIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>':"")+'</div>';}).join("")
-||'<p class="note">Belum ada barang tidak habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>';
+||(dataSiap?'<p class="note">Belum ada barang tidak habis pakai. Login lalu ketuk + untuk mencatat pembelian pertamamu.</p>':'<p class="note">⏳ Memuat barang…</p>');
 document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(b.dataset.edit));
 document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
 const v=ITEMS[b.dataset.del];if(confirm('Hapus "'+(v?v.nama:"")+'" beserta riwayatnya?'))await db.ref("stokSite/items/"+b.dataset.del).remove();});
@@ -347,7 +350,7 @@ pilihTanggal("🛒 "+v.nama+" dibeli lagi tanggal berapa?",
 async now=>{
 if(v.habAt&&now<v.habAt){alert("Tanggal beli lagi tidak boleh sebelum tanggal habis ("+fmtDate(v.habAt)+"). Pilih tanggal lain ya.");return;}
 await db.ref("stokSite/items/"+id).update({status:"dipakai",beliAt:now,habAt:null,
-beliCount:(+v.beliCount||1)+1,firstBeliAt:v.firstBeliAt||v.beliAt||now,updatedAt:Date.now()});
+beliCount:(+v.beliCount||1)+1,firstBeliAt:v.firstBeliAt||Math.min(v.beliAt||now,...(v.cycles?Object.values(v.cycles).map(c=>c.beliAt||Infinity):[])),updatedAt:Date.now()});
 v.beliAt=now;await catatHist(v,"beli","Pembelian ke-"+((+v.beliCount||1)+1),now);});}
 async function tandaiRusak(id){const v={id,...ITEMS[id]};const now=Date.now();
 if(!confirm('"'+v.nama+'" rusak sekarang? Lama pemakaian: '+lama(now-(v.beliAt||now))))return;
@@ -396,19 +399,17 @@ editId=id||null;const v=id?ITEMS[id]:{};
 $("itemTitle").textContent=id?"✏️ Edit Barang":"➕ Catat Pembelian";
 $("fJenis").value=v.jenis||(tab==="aset"?"aset":"habis");
 $("fNama").value=v.nama||"";
-const kats=[...new Set(Object.values(ITEMS).map(x=>x.kategori).filter(Boolean))].sort();
-const katSel=$("fKategoriSelect"),katBaru=$("fKategori");
-katSel.innerHTML='<option value="">— Tanpa kategori —</option>'+kats.map(k=>'<option value="'+esc(k)+'">🏷️ '+esc(k)+'</option>').join("")+'<option value="__baru__">➕ Kategori baru…</option>';
-katSel.value=v.kategori&&kats.includes(v.kategori)?v.kategori:"";
-katBaru.value="";katBaru.style.display="none";
-katSel.onchange=()=>{katBaru.style.display=katSel.value==="__baru__"?"block":"none";if(katSel.value==="__baru__")katBaru.focus();};
+const kats=[...new Set(Object.values(ITEMS).flatMap(x=>katList(x)))].sort();
+const katBaru=$("fKategori");katBaru.value="";
+const terpilih=katList(v);
+$("fKategoriList").innerHTML=kats.length?kats.map(k=>'<label style="display:inline-flex;align-items:center;gap:7px;margin:0;padding:9px 13px;border:2px solid #bbf7d0;border-radius:999px;cursor:pointer;font-weight:700"><input type="checkbox" class="fKatCheck" value="'+esc(k)+'"'+(terpilih.includes(k)?" checked":"")+' style="width:auto">🏷️ '+esc(k)+'</label>').join(""):'<span class="note">Belum ada kategori, tulis kategori baru di bawah.</span>';
 $("katChips").innerHTML=kats.map(k=>'<span class="badge" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(163,230,53,.6)"><button type="button" data-kat="'+esc(k)+'" style="cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0">🏷️ '+esc(k)+'</button><button type="button" data-delkatchip="'+esc(k)+'" title="Hapus kategori" style="cursor:pointer;background:#ef4444;color:#fff;border:0;border-radius:50%;width:18px;height:18px;line-height:1;font-size:12px;padding:0">✕</button></span>').join("");
-document.querySelectorAll("[data-kat]").forEach(b=>b.onclick=()=>{katSel.value=b.dataset.kat;katBaru.style.display="none";});
+document.querySelectorAll("[data-kat]").forEach(b=>b.onclick=()=>{const c=[...document.querySelectorAll(".fKatCheck")].find(x=>x.value===b.dataset.kat);if(c)c.checked=!c.checked;});
 document.querySelectorAll("[data-delkatchip]").forEach(b=>b.onclick=async()=>{const k=b.dataset.delkatchip;
-const ids=Object.entries(ITEMS).filter(([id,v])=>v.kategori===k).map(([id])=>id);
+const ids=Object.entries(ITEMS).filter(([id,v])=>katList(v).includes(k)).map(([id])=>id);
 if(!confirm('Hapus kategori "'+k+'"? Kategori dilepas dari '+ids.length+' barang, barangnya tidak ikut terhapus.'))return;
-try{for(const id of ids)await db.ref("stokSite/items/"+id).update({kategori:""});
-if(katSel.value===k)katSel.value="";[...katSel.options].forEach(o=>{if(o.value===k)o.remove();});b.parentElement.remove();}
+try{for(const id of ids){const vv=ITEMS[id];const sisa=katList(vv).filter(x=>x!==k);await db.ref("stokSite/items/"+id).update({kategoris:sisa,kategori:sisa[0]||""});}
+b.parentElement.remove();const c=[...document.querySelectorAll(".fKatCheck")].find(x=>x.value===k);if(c)c.closest("label").remove();}
 catch(e){alert("Gagal hapus kategori: "+e.message);}});$("fUkuran").value=v.ukuran||"";
 $("fBeli").value=v.beliAt?new Date(v.beliAt).toLocaleDateString("en-CA"):new Date().toLocaleDateString("en-CA");
 $("fKondisiBeli").value=v.kondisiBeli||"baru";$("fHarga").value=v.harga||"";$("fCatatan").value=v.catatan||"";
@@ -420,13 +421,18 @@ $("itemMsg").textContent="";$("dlgItem").showModal();}
 $("fabAdd").onclick=()=>openItem(null);
 $("closeItem").onclick=()=>$("dlgItem").close();
 $("saveItem").onclick=async()=>{
-const data={jenis:$("fJenis").value,nama:$("fNama").value.trim(),kategori:($("fKategoriSelect").value==="__baru__"?$("fKategori").value.trim():$("fKategoriSelect").value),ukuran:$("fUkuran").value.trim(),
+const data={jenis:$("fJenis").value,nama:$("fNama").value.trim(),kategori:(()=>{const pilih=[...document.querySelectorAll(".fKatCheck:checked")].map(c=>c.value);
+const baru=$("fKategori").value.split(",").map(x=>x.trim()).filter(Boolean);
+return [...new Set([...pilih,...baru])][0]||"";})(),
+kategoris:(()=>{const pilih=[...document.querySelectorAll(".fKatCheck:checked")].map(c=>c.value);
+const baru=$("fKategori").value.split(",").map(x=>x.trim()).filter(Boolean);
+return [...new Set([...pilih,...baru])];})(),ukuran:$("fUkuran").value.trim(),
 beliAt:$("fBeli").value?new Date($("fBeli").value+"T12:00:00").getTime():Date.now(),
 harga:+$("fHarga").value||0,kondisiBeli:$("fKondisiBeli").value,foto:fotoData,fileData:fileData,fileName:fileName,catatan:$("fCatatan").value.trim(),updatedAt:Date.now()};
 if(!data.nama){$("itemMsg").textContent="Nama barang wajib diisi.";return;}
 if(!user){$("itemMsg").textContent="Kamu belum login admin. Tutup, login dulu dengan farizzen11@gmail.com, lalu simpan lagi.";return;}
 try{
-if(editId){const lama=ITEMS[editId]||{};
+if(editId){const lama=ITEMS[editId]||{};if((+lama.beliCount||1)<=1)data.firstBeliAt=data.beliAt;
 if(data.foto===(lama.foto||""))delete data.foto;
 if(data.fileData===(lama.fileData||"")){delete data.fileData;delete data.fileName;}
 await db.ref("stokSite/items/"+editId).update(data);}
