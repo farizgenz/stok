@@ -170,6 +170,11 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <img id="fotoBesar" alt="" style="max-width:100%;max-height:86dvh;border-radius:18px">
 <div class="note" id="fotoNama" style="color:#fff;margin-top:10px"></div>
 <button class="btn" id="closeFoto" type="button" style="margin-top:12px">✕ Tutup</button></div></dialog>
+
+<dialog id="dlgDetail" style="border:0;border-radius:24px;padding:0;max-width:560px;width:94vw;max-height:92dvh;overflow:auto">
+<div id="detailIsi"></div>
+<div style="padding:0 20px 20px"><button class="btn ghost" id="closeDetail" type="button" style="width:100%">✕ Tutup</button></div>
+</dialog>
 <dialog id="dlgTanggal" style="border:0;border-radius:22px;padding:22px;max-width:400px;width:92vw">
 <h3 id="tglJudul" style="margin-top:0">Pilih tanggal</h3>
 <p id="tglDesc" class="note"></p>
@@ -279,7 +284,7 @@ const selesai=cycles.filter(c=>c.habAt);
 const rata=selesai.length?selesai.reduce((n,c)=>n+(c.habAt-c.beliAt),0)/selesai.length:0;
 const aktif=v.status!=="habis";
 const jalan=aktif&&v.beliAt?Date.now()-v.beliAt:0;
-return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;cursor:zoom-in" data-foto="'+v.id+'" title="Ketuk untuk melihat foto">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
+return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;cursor:zoom-in" data-foto="'+v.id+'" title="Ketuk untuk melihat foto">':"")+'<h3 data-detail="'+v.id+'" style="cursor:pointer" title="Ketuk untuk lihat detail">'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
 +(aktif?'<span class="badge ok">🟢 Sedang dipakai</span>':'<span class="badge warn">⚪ Sudah habis</span>')
 +'<span class="badge">🛒 Beli '+(+v.beliCount||1)+' kali</span>'
 +(rata?'<span class="badge">⏱️ Rata-rata habis '+lama(rata)+'</span>':"")
@@ -300,7 +305,7 @@ return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="wi
 $("gridAset").innerHTML=list("aset").map(v=>{
 const rusak=v.status==="rusak";
 const akhir=rusak?(v.rusakAt||Date.now()):Date.now();
-return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;cursor:zoom-in" data-foto="'+v.id+'" title="Ketuk untuk melihat foto">':"")+'<h3>'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
+return '<div class="card item">'+(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px;cursor:zoom-in" data-foto="'+v.id+'" title="Ketuk untuk melihat foto">':"")+'<h3 data-detail="'+v.id+'" style="cursor:pointer" title="Ketuk untuk lihat detail">'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h3>'
 +(rusak?'<span class="badge warn">🔴 Rusak</span>':'<span class="badge ok">🟢 Dipakai</span>')
 +(v.harga?'<span class="badge">'+rupiah(v.harga)+'</span>':"")
 +'<div class="big" style="margin-top:8px">'+(rusak?"Bertahan ":"Sudah dipakai ")+lama(akhir-(v.beliAt||Date.now()))+'</div>'
@@ -323,8 +328,38 @@ document.querySelectorAll("[data-belilagi]").forEach(b=>b.onclick=()=>beliLagi(b
 document.querySelectorAll("[data-rusak]").forEach(b=>b.onclick=()=>tandaiRusak(b.dataset.rusak));
 document.querySelectorAll("[data-perbaiki]").forEach(b=>b.onclick=()=>perbaiki(b.dataset.perbaiki));
 cekLihatSemua();
+document.querySelectorAll("[data-detail]").forEach(h=>h.onclick=()=>openDetail(h.dataset.detail));
 document.querySelectorAll("[data-foto]").forEach(img=>img.onclick=()=>{const v=ITEMS[img.dataset.foto];if(v&&v.foto){$("fotoBesar").src=v.foto;$("fotoNama").textContent=v.nama+(v.ukuran?" "+v.ukuran:"");const d=$("dlgFoto");if(!d.open)d.showModal();}});
 }
+
+function openDetail(id){const v=ITEMS[id];if(!v)return;
+const cycles=v.cycles?Object.values(v.cycles):[];
+const selesai=cycles.filter(c=>c.habAt);
+const rata=selesai.length?selesai.reduce((n,c)=>n+(c.habAt-c.beliAt),0)/selesai.length:0;
+const aktif=v.status!=="habis"&&v.status!=="rusak";
+const akhir=v.status==="habis"?(v.habAt||Date.now()):v.status==="rusak"?(v.rusakAt||Date.now()):Date.now();
+const baris=(label,isi)=>isi?'<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(10,122,46,.15)"><span class="note">'+label+'</span><b style="text-align:right">'+isi+'</b></div>':"";
+$("detailIsi").innerHTML=(v.foto?'<img src="'+v.foto+'" alt="" style="width:100%;max-height:60dvh;object-fit:contain;background:#052e16;border-radius:24px 24px 0 0">':'<div style="font-size:4rem;text-align:center;padding:34px 0 6px">📦</div>')
++'<div style="padding:18px 20px 8px"><h2 style="margin:0 0 4px">'+esc(v.nama)+(v.ukuran?' <span class="note">'+esc(v.ukuran)+'</span>':"")+'</h2>'
++'<div>'+katList(v).map(k=>'<span class="badge">🏷️ '+esc(k)+'</span>').join("")+'</div>'
++baris("Jenis",v.jenis==="habis"?"🧴 Habis pakai":"🪑 Tidak habis pakai")
++baris("Status",v.status==="habis"?"⚪ Sudah habis":v.status==="rusak"?"🔴 Rusak":"🟢 Sedang dipakai")
++baris("Tanggal beli",fmtDate(v.beliAt))
++((+v.beliCount||1)>1?baris("Pertama kali dibeli",fmtDate(v.firstBeliAt||(cycles.length?Math.min(...cycles.map(c=>c.beliAt||Infinity)):v.beliAt))):"")
++baris("Jumlah pembelian",(+v.beliCount||1)+" kali")
++baris(v.status==="habis"?"Habis dalam":v.status==="rusak"?"Bertahan":"Sudah dipakai",lama(akhir-(v.beliAt||Date.now())))
++(v.habAt?baris("Tanggal habis",fmtDate(v.habAt)):"")
++(v.rusakAt?baris("Tanggal rusak",fmtDate(v.rusakAt)):"")
++(rata?baris("Rata-rata habis",lama(rata)):"")
++(rata&&aktif?baris("Perkiraan habis",fmtDate(v.beliAt+rata)):"")
++(v.harga?baris("Harga beli",rupiah(v.harga)):"")
++(v.kondisiBeli?baris("Kondisi saat beli",v.kondisiBeli==="bekas"?"♻️ Bekas":"✨ Baru"):"")
++(v.catatan?baris("Catatan",esc(v.catatan)):"")
++(v.fileData?'<div style="padding:14px 0 4px"><a href="'+v.fileData+'" download="'+esc(v.fileName||"lampiran")+'" style="color:#0a7a2e;font-weight:800">📎 '+esc(v.fileName||"Lihat lampiran")+'</a></div>':"")
++'</div>';
+const d=$("dlgDetail");if(!d.open)d.showModal();}
+document.getElementById("closeDetail").onclick=()=>document.getElementById("dlgDetail").close();
+document.getElementById("dlgDetail").addEventListener("click",e=>{if(e.target.id==="dlgDetail")e.target.close();});
 async function catatHist(v,jenis,catatan,at){
 await db.ref("stokSite/history").push({itemId:v.id||"",namaBarang:v.nama,jenis,catatan:catatan||"",
 beliAt:v.beliAt||at||Date.now(),at:at||Date.now(),oleh:user?user.email:""});}
