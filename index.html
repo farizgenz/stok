@@ -114,6 +114,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 .katBtn.on{background:linear-gradient(135deg,#16a34a,#a3e635);color:#fff;border-color:transparent}
 @media(max-width:760px){#katFilter{gap:6px}.katBtn{padding:6px 12px;font-size:.8rem}}
 </style>
+<style id="kat5BarisCss">#fKategoriList label{height:34px;padding:5px 10px!important;font-size:.85rem}#katChips .badge{height:26px;margin:0}</style>
 </head><body>
 <header><div class="hwrap"><div class="logo" id="logoStok" title="Beranda StokFariz">📦 Stok<span>Fariz</span></div>
 <div style="margin-left:auto" class="row"><a class="hdrIconBtn" id="btnHome" href="https://farizgenz.github.io/farizgenz/" title="Ke farizgenz" aria-label="Ke farizgenz" style="text-decoration:none">🏠</a><button class="hdrIconBtn" id="btnTheme" type="button" title="Tema gelap/terang" aria-label="Tema gelap terang">🌙</button>
@@ -155,12 +156,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <button class="btn ghost" id="btnHapusKat" type="button" onclick="var p=document.getElementById('panelHapusKat');p.style.display=p.style.display==='none'?'block':'none';document.getElementById('panelPilihKat').style.display='none'">🗑️ Hapus Kategori</button>
 </div>
 <div id="panelPilihKat" style="display:none;margin-top:10px">
-<div id="fKategoriList" style="display:flex;flex-wrap:wrap;gap:8px;max-height:230px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
+<div id="fKategoriList" style="display:flex;flex-wrap:wrap;gap:8px;max-height:202px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
 <input id="fKategori" placeholder="Kategori baru, pisahkan koma kalau lebih dari 1. Mis: Elektronik, Dapur" style="margin-top:8px">
 </div>
 <div id="panelHapusKat" style="display:none;margin-top:10px">
 <div class="note">Ketuk ✕ di samping kategori untuk menghapusnya. Barang tidak ikut terhapus.</div>
-<div id="katChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:190px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
+<div id="katChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:154px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
 </div>
 <label>Ukuran / spesifikasi</label><input id="fUkuran" placeholder="Contoh: 250 gram / 4TB">
 <label>Kondisi saat beli</label><select id="fKondisiBeli"><option value="baru">✨ Baru</option><option value="bekas">♻️ Bekas</option></select>
