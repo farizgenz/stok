@@ -547,4 +547,15 @@ window.addEventListener("resize",cekLihatSemua);
 document.getElementById("logoStok").onclick=function(){
 filterRusak=false;bukaTab("habis");paint();window.scrollTo({top:0,behavior:"smooth"});};
 </script>
+<script>
+(function(){
+function labelPilih(){var n=document.querySelectorAll(".fKatCheck:checked").length;var b=document.getElementById("btnPilihKat");if(b)b.textContent="🏷️ Pilih Kategori"+(n?" ("+n+" terpilih)":"");}
+document.addEventListener("click",function(e){
+  if(e.target.id==="btnPilihKat"){var p=document.getElementById("panelPilihKat");p.hidden=!p.hidden;document.getElementById("panelHapusKat").hidden=true;}
+  if(e.target.id==="btnHapusKat"){var p=document.getElementById("panelHapusKat");p.hidden=!p.hidden;document.getElementById("panelPilihKat").hidden=true;}
+});
+document.addEventListener("change",function(e){if(e.target.classList&&e.target.classList.contains("fKatCheck"))labelPilih();});
+setInterval(labelPilih,800);
+})();
+</script>
 </body></html>
