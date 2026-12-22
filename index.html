@@ -155,12 +155,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <button class="btn ghost" id="btnHapusKat" type="button" onclick="var p=document.getElementById('panelHapusKat');p.style.display=p.style.display==='none'?'block':'none';document.getElementById('panelPilihKat').style.display='none'">🗑️ Hapus Kategori</button>
 </div>
 <div id="panelPilihKat" style="display:none;margin-top:10px">
-<div id="fKategoriList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+<div id="fKategoriList" style="display:flex;flex-wrap:wrap;gap:8px;max-height:230px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
 <input id="fKategori" placeholder="Kategori baru, pisahkan koma kalau lebih dari 1. Mis: Elektronik, Dapur" style="margin-top:8px">
 </div>
 <div id="panelHapusKat" style="display:none;margin-top:10px">
 <div class="note">Ketuk ✕ di samping kategori untuk menghapusnya. Barang tidak ikut terhapus.</div>
-<div id="katChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+<div id="katChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:190px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
 </div>
 <label>Ukuran / spesifikasi</label><input id="fUkuran" placeholder="Contoh: 250 gram / 4TB">
 <label>Kondisi saat beli</label><select id="fKondisiBeli"><option value="baru">✨ Baru</option><option value="bekas">♻️ Bekas</option></select>
