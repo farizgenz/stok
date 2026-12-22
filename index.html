@@ -150,9 +150,18 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1p
 <label>Jenis barang</label><select id="fJenis"><option value="habis">🧴 Habis pakai</option><option value="aset">🪑 Tidak habis pakai</option></select>
 <label>Nama barang</label><input id="fNama" placeholder="Contoh: Pasta gigi / Hardisk eksternal Adata">
 <label>Kategori (boleh pilih lebih dari 1)</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn ghost" id="btnPilihKat" type="button">🏷️ Pilih Kategori</button>
+<button class="btn ghost" id="btnHapusKat" type="button">🗑️ Hapus Kategori</button>
+</div>
+<div id="panelPilihKat" hidden style="margin-top:10px">
 <div id="fKategoriList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 <input id="fKategori" placeholder="Kategori baru, pisahkan koma kalau lebih dari 1. Mis: Elektronik, Dapur" style="margin-top:8px">
+</div>
+<div id="panelHapusKat" hidden style="margin-top:10px">
+<div class="note">Ketuk ✕ di samping kategori untuk menghapusnya. Barang tidak ikut terhapus.</div>
 <div id="katChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+</div>
 <label>Ukuran / spesifikasi</label><input id="fUkuran" placeholder="Contoh: 250 gram / 4TB">
 <label>Kondisi saat beli</label><select id="fKondisiBeli"><option value="baru">✨ Baru</option><option value="bekas">♻️ Bekas</option></select>
 <label>Tanggal beli</label><input id="fBeli" type="date">
